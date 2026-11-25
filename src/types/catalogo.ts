@@ -26,8 +26,8 @@ export interface Referencia {
   id: string;
   apa: string;
   url: string;
-  /** Todas las fuentes son preprints sin revisión de pares. */
-  servidor: 'medRxiv' | 'arXiv';
+  /** Los estudios son preprints sin revisión de pares; "OMS" es una guía oficial (solo en comoSeLogra). */
+  servidor: 'medRxiv' | 'arXiv' | 'OMS';
 }
 
 /** Lo que dice un estudio sobre el hábito. Las cifras son "dato del estudio" y están en VERIFICAR.md. */

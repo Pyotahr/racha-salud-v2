@@ -605,9 +605,10 @@ export const CATALOGO: readonly HabitoRecomendado[] = [
   h({
     id: 'episodio-10-min', condiciones: ['epoc'],
     comoSeLogra: {
-      refId: 'barrio-2026', paginas: "Barrio p. 3; Ma (PulmoBell) p. 2", otrasRefIds: ['ma-2023'],
+      refId: 'barrio-2026', paginas: "Barrio p. 3; Ma (PulmoBell) p. 2; OMS 2020 p. 13 y 15 del PDF", otrasRefIds: ['ma-2023', 'oms-2020'],
       pasos: [
         "Elige una actividad, como caminar, que puedas mantener al menos 10 minutos seguidos.",
+        "Si aún no llegas, parte con poco y sube de a poco la frecuencia, la intensidad y la duración: algo es mejor que nada.",
         "Hazla a un ritmo moderado: que respires más rápido, pero puedas seguir.",
         "Antes de salir, revisa la calidad del aire; si está contaminado, muévete en un lugar cerrado y limpio.",
         "Si tu equipo te indicó usar oxímetro, úsalo para ajustar cuánto te exiges.",
@@ -645,10 +646,11 @@ export const CATALOGO: readonly HabitoRecomendado[] = [
   h({
     id: 'caminar-5000', condiciones: ['epoc'],
     comoSeLogra: {
-      refId: 'borges-2026', paginas: "Borges p. 6; Ma (PulmoBell) p. 2", otrasRefIds: ['ma-2023'],
+      refId: 'borges-2026', paginas: "Borges p. 6; Ma (PulmoBell) p. 2; OMS 2020 p. 13 y 15 del PDF", otrasRefIds: ['ma-2023', 'oms-2020'],
       pasos: [
         "Cuenta tus pasos durante una semana para saber desde dónde partes.",
         "Usa los 5.000 pasos al día del estudio como referencia, no como meta obligatoria.",
+        "Si aún no llegas, parte con poco y sube de a poco la frecuencia, la intensidad y la duración: algo es mejor que nada.",
         "Antes de salir a caminar, revisa la calidad del aire; si está contaminado, camina en un lugar cerrado y limpio.",
         "Si tu equipo te indicó usar oxímetro, úsalo para ajustar tu ritmo.",
       ],

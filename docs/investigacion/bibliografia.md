@@ -87,3 +87,7 @@ Se eligieron revisando título y resumen en alphaXiv (https://www.alphaxiv.org);
 
 - alphaXiv. (2026). *alphaXiv: búsqueda de preprints de arXiv y medRxiv*. https://www.alphaxiv.org
 - Google. (2026). *NotebookLM* [Herramienta de análisis de documentos]. https://notebooklm.google.com
+
+## Guías oficiales (F1 v2)
+
+- World Health Organization. (2020). WHO guidelines on physical activity and sedentary behaviour. World Health Organization. https://iris.who.int/handle/10665/336656 (ISBN 978-92-4-001512-8; PDF local: `pdf/oms/9789240015128-eng.pdf`)

@@ -22,7 +22,7 @@
 - Matiz: en p. 20 los premios salen como la técnica de diálogo más eficaz (+5). Citar ambos.
 
 ## Pendientes y avisos
-- Guía OMS 2020: la descarga quedó bloqueada (403 y permiso). No se usó ninguna guía externa.
+- Guía OMS 2020: la entregó el usuario (`pdf/oms/`). Agregada como `oms-2020`; suma un paso a los 2 de EPOC (p. 13 y 15 del PDF).
 - `relajacion-guiada` tiene `diasSemana: 2`, pero Ghergan hizo 2 sesiones en 4 semanas (semanas 1 y 3). Revisar en F2 (no se tocó: regla de no cambiar cifras).
 - Los pasos con adaptación propia están marcados en la columna "Nota" de `VERIFICAR.md`. Confirmar ☐ → ☑.
 - Siguiente: F2 · Diseño. No empezada.

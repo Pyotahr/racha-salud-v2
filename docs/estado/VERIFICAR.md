@@ -135,3 +135,10 @@
 | ☐ | Iurchenko (2017): exploratorio | p. 1, 4 | "The aim of this exploratory study" (p. 1); no se sabe si el efecto es duradero (p. 4) |
 | ☐ | Yfantidou et al. (2021): premios con resultados mixtos, usar con cautela | `pdf/10/2104.11483.pdf` p. 16 | "rewards is the most ambiguous PSD technique"; puntos e insignias "have reported mixed results"; "should be used with caution" |
 | ☐ | Yfantidou et al. (2021): matiz | p. 20 | En su puntaje, los premios son la técnica de diálogo más eficaz (+5). Citar ambos datos para no sesgar |
+
+## F1 v2: guía OMS 2020 (agregada después del cierre)
+
+| ☐ | Hábito | Paso | Página (`pdf/oms/9789240015128-eng.pdf`) | Texto |
+|---|---|---|---|---|
+| ☐ | episodio-10-min, caminar-5000 | "Si aún no llegas, parte con poco y sube de a poco… algo es mejor que nada." | p. 13 (adultos) y 15 (personas mayores) del PDF | "Doing some physical activity is better than doing none"; "start by doing small amounts of physical activity, and gradually increase the frequency, intensity and duration over time" |
+| ☐ | Nota | La EPOC no está en la lista de condiciones crónicas de la guía (p. 18 del PDF: cáncer, hipertensión, DM2, VIH). Se usan las declaraciones generales para adultos y personas mayores. | p. 18 | — |
