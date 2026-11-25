@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DatosHabitos, Perfil } from '../types/habito.ts';
 import { DATOS_VACIOS } from './migracion.ts';
-import { datosParaNube, unirDatos, unirMarcas } from './sincronizacion.ts';
+import { datosParaNube, podarEliminados, unirDatos, unirMarcas } from './sincronizacion.ts';
 
 const h = { id: 'a', nombre: 'Agua', color: '#fff', creado: '2026-11-01', actualizado: 100 };
 const perfil: Perfil = {
@@ -84,4 +84,14 @@ test('la condición no sube si la persona no quiso, y no se borra en el teléfon
 test('teléfono nuevo: se baja el perfil de la nube', () => {
   const r = unirDatos(DATOS_VACIOS, datos({ perfil: { ...perfil, subirCondicion: true }, actualizado: 5 }));
   assert.deepEqual(r.perfil?.condiciones, ['dm2']);
+});
+
+test('las lápidas se podan a las más recientes (nunca chocan con el tope de las reglas)', () => {
+  const muchas = Object.fromEntries(Array.from({ length: 250 }, (_, i) => [`h${i}`, i + 1]));
+  const r = podarEliminados(muchas);
+  assert.equal(Object.keys(r).length, 200);
+  assert.equal(r.h249, 250);
+  assert.equal(r.h0, undefined);
+  const pocas = { a: 1 };
+  assert.equal(podarEliminados(pocas), pocas);
 });

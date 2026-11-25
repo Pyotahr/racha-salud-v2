@@ -40,6 +40,16 @@ const ultimos = <K extends string>(a: Partial<Record<K, string>>, b: Partial<Rec
   return r;
 };
 
+/** Máximo de lápidas que se guardan (las reglas de Firestore aceptan hasta 500). */
+export const MAX_ELIMINADOS = 200;
+
+/** Deja solo las `max` lápidas más recientes: el documento no crece sin fin ni choca con las reglas. */
+export function podarEliminados(e: Record<string, number>, max = MAX_ELIMINADOS): Record<string, number> {
+  const entradas = Object.entries(e);
+  if (entradas.length <= max) return e;
+  return Object.fromEntries(entradas.sort((a, b) => b[1] - a[1]).slice(0, max));
+}
+
 /**
  * Une lo local con lo que viene de la nube (sección 4.1):
  * - hábitos: por id gana el `actualizado` más reciente; un borrado más nuevo que la última edición lo saca;
@@ -83,7 +93,7 @@ export function unirDatos(local: DatosHabitos, remoto: DatosHabitos): DatosHabit
       ultimo: ultimos(local.mascota.ultimo, remoto.mascota.ultimo),
     },
     tema: ganador.tema,
-    eliminados,
+    eliminados: podarEliminados(eliminados),
     actualizado: Math.max(local.actualizado, remoto.actualizado),
   };
 }

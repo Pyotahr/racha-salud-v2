@@ -21,6 +21,7 @@ export default function FichaScreen() {
   const p = useTema();
   const insets = useSafeAreaInsets();
   const [errorEnlace, setErrorEnlace] = useState<string | null>(null);
+  const [quitando, setQuitando] = useState(false);
   const rec = RECOMENDACION_POR_ID.get(id ?? '');
 
   const volver = useCallback(() => (router.canGoBack() ? router.back() : router.navigate('/')), []);
@@ -117,10 +118,17 @@ export default function FichaScreen() {
           <Text style={s.cuerpo}>{rec.notaSeguridad ?? AVISO_MEDICO}</Text>
         </View>
 
-        {habito ? (
-          <Pressable onPress={() => { eliminar(habito.id); volver(); }} accessibilityRole="button" style={s.enlace}>
+        {habito && !quitando ? (
+          <Pressable onPress={() => setQuitando(true)} accessibilityRole="button" style={s.enlace}>
             <Text style={[s.textoEnlace, { color: COLORES.secundario }]}>Quitar de mi rutina</Text>
           </Pressable>
+        ) : null}
+        {habito && quitando ? (
+          <View style={s.tarjeta} accessibilityLiveRegion="polite">
+            <Text style={s.cuerpo}>Se borran los días que marcaste en este hábito y los puntos que te dieron. No se puede deshacer.</Text>
+            <BotonPrincipal texto="Sí, quitarlo" onPress={() => { eliminar(habito.id); volver(); }} />
+            <BotonPrincipal texto="Cancelar" secundario onPress={() => setQuitando(false)} />
+          </View>
         ) : null}
         <Text style={[s.leyenda, { paddingBottom: insets.bottom + ESPACIO.l }]}>{AVISO_MEDICO}</Text>
       </ScrollView>

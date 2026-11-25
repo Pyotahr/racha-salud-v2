@@ -9,7 +9,7 @@ import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
 import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import type { ClaveDia } from '../../types/habito.ts';
-import { desdeClave, diasDelMes, fechaLarga, nombreMes } from '../../utils/fechas.ts';
+import { claveDe, desdeClave, diasDelMes, fechaLarga, nombreMes } from '../../utils/fechas.ts';
 import { conteoDelDia, inicioHabito, listaDelDia, type FilaDia } from '../../utils/listaDia.ts';
 
 const TEXTO_ESTADO = { hecho: 'hecho', falta: 'no hecho', vacio: 'sin marcar' } as const;
@@ -20,15 +20,24 @@ export default function CalendarioScreen() {
   const f = desdeClave(hoy);
   const [mes, setMes] = useState({ anio: f.getFullYear(), mes0: f.getMonth() });
   const [elegido, setElegido] = useState<ClaveDia>(hoy);
+  // Si cambia el día (medianoche o volver otro día), el calendario vuelve a hoy. Se ajusta durante el dibujo,
+  // el patrón de React para derivar estado de una prop sin un efecto extra.
+  const [hoyVisto, setHoyVisto] = useState(hoy);
+  if (hoyVisto !== hoy) {
+    setHoyVisto(hoy);
+    setMes({ anio: f.getFullYear(), mes0: f.getMonth() });
+    setElegido(hoy);
+  }
 
-  const cambiarMes = useCallback((delta: number) => {
-    setMes(m => {
-      const d = new Date(m.anio, m.mes0 + delta, 1, 12);
-      return { anio: d.getFullYear(), mes0: d.getMonth() };
-    });
-  }, []);
-  const anterior = useCallback(() => cambiarMes(-1), [cambiarMes]);
-  const siguiente = useCallback(() => cambiarMes(1), [cambiarMes]);
+  // Al cambiar de mes, el día elegido pasa a ese mes (hoy si es el mes actual; si no, el día 1).
+  // Funciones simples: van a dos Pressable sin memo, no hace falta useCallback.
+  const cambiarMes = (delta: number) => {
+    const d = new Date(mes.anio, mes.mes0 + delta, 1, 12);
+    setMes({ anio: d.getFullYear(), mes0: d.getMonth() });
+    setElegido(hoy.slice(0, 7) === claveDe(d).slice(0, 7) ? hoy : claveDe(d));
+  };
+  const anterior = () => cambiarMes(-1);
+  const siguiente = () => cambiarMes(1);
 
   // Derivados (useMemo): conteo de cada día del mes y la lista de tareas del día elegido.
   const conteos = useMemo(() => {

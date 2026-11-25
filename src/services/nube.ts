@@ -64,10 +64,16 @@ export async function cerrarSesion(): Promise<void> {
 
 const refUsuario = (uid: string) => doc(servicios().db, 'usuarios', uid);
 
-/** Baja el documento de la persona (una lectura). null si todavía no existe. */
+/**
+ * Baja el documento de la persona (una lectura). null si todavía no existe.
+ * Si existe pero no se puede leer, lanza un error: subir encima borraría la historia de la cuenta.
+ */
 export async function bajarDatos(uid: string): Promise<DatosHabitos | null> {
   const snap = await getDoc(refUsuario(uid));
-  return snap.exists() ? migrar(snap.data()) : null;
+  if (!snap.exists()) return null;
+  const datos = migrar(snap.data());
+  if (!datos) throw Object.assign(new Error('Documento de la nube ilegible'), { code: 'documento-ilegible' });
+  return datos;
 }
 
 /** Sube el documento completo (una escritura). La condición va solo si la persona lo permitió. */

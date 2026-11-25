@@ -71,6 +71,8 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
   /** Lo último que se subió: si `datos` es la misma referencia, no hay nada nuevo. */
   const subido = useRef<typeof datos | null>(null);
   const ocupado = useRef(false);
+  /** Mientras se borra la cuenta no se sube nada (si no, podría recrearse el documento). */
+  const borrando = useRef(false);
   const tiempos = useRef<number[]>([]);
 
   // Suscripción de Auth, con limpieza.
@@ -82,7 +84,7 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
 
   const subir = useCallback(async (uid: string) => {
     const d = datosRef.current;
-    if (ocupado.current || d === subido.current) return;
+    if (ocupado.current || borrando.current || d === subido.current) return;
     ocupado.current = true;
     setEstadoNube('sincronizando');
     const t0 = performance.now();
@@ -102,7 +104,7 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
 
   /** Baja, une y sube. */
   const sincronizar = useCallback(async (uid: string) => {
-    if (ocupado.current) return;
+    if (ocupado.current || borrando.current) return;
     ocupado.current = true;
     setEstadoNube('sincronizando');
     try {
@@ -163,6 +165,7 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
     try {
       if (uid) {
         if (!clave) return 'Escribe tu contraseña para borrar la cuenta.';
+        borrando.current = true;
         await nube.borrarCuenta(clave);
       }
       await cancelarTodos();
@@ -171,6 +174,8 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (e) {
       return mensajeDeError(e);
+    } finally {
+      borrando.current = false;
     }
   }, [uid, borrarLocal]);
 

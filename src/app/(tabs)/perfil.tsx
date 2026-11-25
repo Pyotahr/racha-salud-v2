@@ -31,6 +31,7 @@ export default function PerfilScreen() {
   const faltaPerfil = useRequierePerfil();
   const [medicion, setMedicion] = useState(() => ({ toques: leerToques(), sync: leerSincronizaciones() }));
   const [borrando, setBorrando] = useState(false);
+  const [demo, setDemo] = useState(false);
   const [clave, setClave] = useState('');
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -57,7 +58,6 @@ export default function PerfilScreen() {
 
   if (estado !== 'listo' || faltaPerfil || !perfil) return <Aviso cargando titulo="Cargando tu perfil…" />;
 
-  const sensibles = perfil.condiciones.some(c => c !== 'general');
   const t = medicion.toques;
   const sync = medicion.sync;
 
@@ -96,10 +96,9 @@ export default function PerfilScreen() {
             : { consentimientoSalud: true })} />
         <TarjetaOpcion id="subir" texto="También guardarla en la nube" etiqueta="Si no, queda solo en este teléfono"
           seleccionada={perfil.subirCondicion} onPress={() => { if (perfil.consentimientoSalud) cambiarPerfil({ subirCondicion: !perfil.subirCondicion }); }} />
-        {perfil.consentimientoSalud || !sensibles
-          ? <ListaCondiciones seleccion={perfil.consentimientoSalud ? perfil.condiciones : perfil.condiciones.filter(c => c === 'general')}
-            onCambiar={c => cambiarCondiciones(perfil.consentimientoSalud ? c : c.filter(x => x === 'general'))} />
-          : null}
+        {perfil.consentimientoSalud
+          ? <ListaCondiciones seleccion={perfil.condiciones} onCambiar={cambiarCondiciones} />
+          : <Text style={s.secundario}>Para elegir tu condición, primero acepta su uso arriba. Mientras tanto ves recomendaciones generales.</Text>}
       </Seccion>
 
       <Seccion titulo="Meta semanal">
@@ -118,8 +117,20 @@ export default function PerfilScreen() {
         <Dato etiqueta="p95" valor={t.n ? formatearMs(t.p95) : '—'} />
         <Dato etiqueta={`Subida a la nube (mediana de ${sync.n})`} valor={sync.n ? formatearMs(sync.mediana) : '—'} />
         <Dato etiqueta="Marcas guardadas" valor={String(Object.values(datos.marcas).reduce((n, m) => n + m.length, 0))} />
-        <BotonPrincipal texto="Cargar 2 años de datos de prueba" secundario onPress={cargarDemo} />
-        <Text style={s.leyenda}>Reemplaza tus hábitos por 5 de prueba con 730 días (para medir con volumen real).</Text>
+        {sesion ? (
+          <Text style={s.leyenda}>Los datos de prueba solo se ofrecen sin cuenta, para no mezclarlos con tu respaldo.</Text>
+        ) : demo ? (
+          <>
+            <Text style={s.cuerpo}>Se reemplazan tus hábitos y sus marcas por 5 de prueba con 730 días. No se puede deshacer.</Text>
+            <BotonPrincipal texto="Sí, cargar datos de prueba" onPress={() => { cargarDemo(); setDemo(false); }} />
+            <BotonPrincipal texto="Cancelar" secundario onPress={() => setDemo(false)} />
+          </>
+        ) : (
+          <>
+            <BotonPrincipal texto="Cargar 2 años de datos de prueba" secundario onPress={() => setDemo(true)} />
+            <Text style={s.leyenda}>Para medir con volumen real (unas 2.500 marcas).</Text>
+          </>
+        )}
       </Seccion>
 
       <Seccion titulo="Borrar mi cuenta y mis datos">

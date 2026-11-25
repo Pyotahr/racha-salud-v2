@@ -15,6 +15,7 @@ const MENSAJES: Readonly<Record<string, string>> = {
   'permission-denied': 'La nube rechazó el cambio. Cierra sesión y vuelve a entrar.',
   unavailable: 'Sin conexión. Se sincroniza cuando vuelva la red.',
   'deadline-exceeded': 'La nube tardó demasiado. Se intenta de nuevo más tarde.',
+  'documento-ilegible': 'Tu respaldo en la nube tiene un formato que esta versión no entiende. No se tocó. Actualiza la app.',
   'resource-exhausted': 'La nube llegó a su límite diario. Tus datos siguen en el teléfono.',
 };
 

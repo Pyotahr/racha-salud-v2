@@ -10,6 +10,7 @@ import { generarDemo } from '../utils/demo.ts';
 import { textoRecordatorio } from '../utils/textos.ts';
 import { claveDe, desdeClave } from '../utils/fechas.ts';
 import { estaMarcado } from '../utils/listaDia.ts';
+import { podarEliminados } from '../utils/sincronizacion.ts';
 import { agregarMuestra, estadisticas, type Estadisticas } from '../utils/medicion.ts';
 import { alternarDiaConPuntos, puntos as calcularPuntos } from '../utils/puntos.ts';
 import { resumir } from '../utils/rachas.ts';
@@ -137,6 +138,8 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     return {
       id: nuevoId() + i, nombre: rec.nombre, creado: claveDe(new Date()), origen, actualizado: Date.now(),
       color: COLORES_HABITO[(d.habitos.length + i) % COLORES_HABITO.length],
+      // La frecuencia del estudio (o la sugerencia de la app), como en la v1: p. ej. relajacion-guiada = 1.
+      metaSemanal: rec.diasSemana,
     };
   };
 
@@ -182,7 +185,7 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     cancelarRecordatorio(id).catch(() => setError('No se pudo cancelar el recordatorio de ese hábito'));
     setDatos(d => {
       const { [id]: _quitado, ...marcas } = d.marcas;
-      return { ...d, habitos: d.habitos.filter(h => h.id !== id), marcas, eliminados: { ...d.eliminados, [id]: Date.now() } };
+      return { ...d, habitos: d.habitos.filter(h => h.id !== id), marcas, eliminados: podarEliminados({ ...d.eliminados, [id]: Date.now() }) };
     });
   }, []);
 
@@ -215,6 +218,8 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
   const comprar = useCallback((item: string): string | null => {
     const r = comprarItem(datosRef.current, item, claveDe(new Date()));
     if (!r.ok) return r.motivo;
+    // La referencia se adelanta al dibujo: una segunda compra rápida ya ve este gasto y no informa un éxito falso.
+    datosRef.current = r.datos;
     setDatos(d => {
       const r2 = comprarItem(d, item, claveDe(new Date()));
       return r2.ok ? tocarDocumento(r2.datos, {}) : d;
@@ -230,7 +235,14 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     setDatos(d => (posee(d, itemMascota(id)) ? tocarDocumento(d, { mascota: { ...d.mascota, activa: id } }) : d));
   }, []);
 
-  const cargarDemo = useCallback(() => setDatos(d => ({ ...generarDemo(claveDe(new Date())), perfil: d.perfil, compras: d.compras, mascota: d.mascota, tema: d.tema })), []);
+  // Solo para medir (Perfil lo ofrece sin cuenta). Los hábitos reemplazados quedan con lápida para que no vuelvan.
+  const cargarDemo = useCallback(() => setDatos(d => {
+    const ahora = Date.now();
+    const eliminados = { ...d.eliminados };
+    for (const h of d.habitos) eliminados[h.id] = ahora;
+    return { ...generarDemo(claveDe(new Date())), perfil: d.perfil, compras: d.compras, mascota: d.mascota, tema: d.tema,
+      eliminados: podarEliminados(eliminados), actualizado: d.actualizado };
+  }), []);
 
   const borrarLocal = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
