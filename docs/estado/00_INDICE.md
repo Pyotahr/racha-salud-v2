@@ -25,8 +25,12 @@
 - Ninguno para la F1 y la F2.
 - La F3b (Firebase) y la F4 (APK) esperan la aprobación del usuario.
 
+## Cuentas (25-11-2026)
+- EAS: proyecto vinculado (`owner: pyotrs-team`, `extra.eas.projectId` en `app.json`).
+- Firebase: proyecto `racha-salud-v2`, app web registrada (config en `src/services/firebaseConfig.ts`), Auth con correo, Firestore en `southamerica-west1` en modo producción (según el usuario; mirar la ubicación en la consola al empezar la F3b). Analytics: desvincular.
+
 ## Pendientes del usuario
-- Crear o aprobar el proyecto de Firebase (Spark) y la cuenta de Expo/EAS.
+- Instalar Expo Go en el teléfono.
 - Si existe la rúbrica oficial del T08, compartirla para reemplazar la de la sección 12.
 
 ## Uso de la ventana (5 h)
