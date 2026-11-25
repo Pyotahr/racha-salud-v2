@@ -1,0 +1,122 @@
+import { router } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Aviso } from '../../components/Aviso.tsx';
+import { FilaHabito } from '../../components/FilaHabito.tsx';
+import { GrillaMes } from '../../components/GrillaMes.tsx';
+import { CALENDARIO, COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
+import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
+import { useHabitos } from '../../hooks/useHabitos.tsx';
+import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
+import type { ClaveDia } from '../../types/habito.ts';
+import { desdeClave, diasDelMes, fechaLarga, nombreMes } from '../../utils/fechas.ts';
+import { conteoDelDia, inicioHabito, listaDelDia, type FilaDia } from '../../utils/listaDia.ts';
+
+const TEXTO_ESTADO = { hecho: 'hecho', falta: 'no hecho', vacio: 'sin marcar' } as const;
+
+export default function CalendarioScreen() {
+  const { estado, error, datos, hoy, alternar, reintentar } = useHabitos();
+  const faltaPerfil = useRequierePerfil();
+  const f = desdeClave(hoy);
+  const [mes, setMes] = useState({ anio: f.getFullYear(), mes0: f.getMonth() });
+  const [elegido, setElegido] = useState<ClaveDia>(hoy);
+
+  const cambiarMes = useCallback((delta: number) => {
+    setMes(m => {
+      const d = new Date(m.anio, m.mes0 + delta, 1, 12);
+      return { anio: d.getFullYear(), mes0: d.getMonth() };
+    });
+  }, []);
+  const anterior = useCallback(() => cambiarMes(-1), [cambiarMes]);
+  const siguiente = useCallback(() => cambiarMes(1), [cambiarMes]);
+
+  // Derivados (useMemo): conteo de cada día del mes y la lista de tareas del día elegido.
+  const conteos = useMemo(() => {
+    const r: Record<ClaveDia, { hechos: number; total: number }> = {};
+    for (const d of diasDelMes(mes.anio, mes.mes0)) r[d] = conteoDelDia(datos, d);
+    return r;
+  }, [datos, mes]);
+  const lista = useMemo(() => listaDelDia(datos, elegido, hoy), [datos, elegido, hoy]);
+
+  const onAlternar = useCallback((id: string) => alternar(id, elegido), [alternar, elegido]);
+  const onAbrir = useCallback((id: string) => {
+    const origen = datos.habitos.find(h => h.id === id)?.origen;
+    if (origen) router.push(`/ficha/${origen}`);
+  }, [datos.habitos]);
+
+  const dia = Number(elegido.slice(8));
+  const renderItem = useCallback(({ item }: { item: FilaDia }) => {
+    const h = item.habito;
+    const antes = elegido < inicioHabito(h, datos.marcas[h.id] ?? []);
+    const meta = antes
+      ? `Lo agregaste el ${Number(h.creado.slice(8))} de ${nombreMes(Number(h.creado.slice(0, 4)), Number(h.creado.slice(5, 7)) - 1).split(' ')[0]}`
+      : (h.origen ? RECOMENDACION_POR_ID.get(h.origen)?.meta ?? '' : '');
+    const etiqueta = item.editable
+      ? `${h.nombre}, ${TEXTO_ESTADO[item.estado]} el ${dia}. Toca para ${item.estado === 'hecho' ? 'desmarcar' : 'marcar hecho'}`
+      : `${h.nombre}, ${antes ? 'aún no estaba en tu rutina' : 'día futuro'}`;
+    return (
+      <FilaHabito id={h.id} nombre={h.nombre} meta={meta} estado={item.estado} editable={item.editable}
+        etiqueta={etiqueta} onAlternar={onAlternar} onAbrir={h.origen ? onAbrir : undefined} />
+    );
+  }, [elegido, dia, datos.marcas, onAlternar, onAbrir]);
+
+  if (estado === 'cargando') return <Aviso cargando titulo="Recuperando tu calendario…" />;
+  if (estado === 'error') {
+    return <Aviso tono="error" titulo="No pudimos leer tus datos" texto={error ?? undefined} accion="Reintentar" onAccion={reintentar} />;
+  }
+  if (faltaPerfil) return <Aviso cargando titulo="Preparando tu inicio…" />;
+
+  const titulo = nombreMes(mes.anio, mes.mes0);
+
+  return (
+    <FlatList
+      data={lista}
+      keyExtractor={x => x.habito.id}
+      renderItem={renderItem}
+      contentContainerStyle={s.lista}
+      ListHeaderComponent={
+        <View style={s.cabecera}>
+          <Text style={s.titulo} accessibilityRole="header">Calendario</Text>
+          <View style={s.tarjeta}>
+            {/* Flechas de 48 dp fijas y título con flex: 1 que envuelve (lección 4 de la v1). */}
+            <View style={s.mes}>
+              <Pressable onPress={anterior} accessibilityRole="button" accessibilityLabel="Mes anterior" style={s.flecha}>
+                <Text style={s.textoFlecha} maxFontSizeMultiplier={1.4}>‹</Text>
+              </Pressable>
+              <Text style={s.nombreMes} accessibilityRole="header">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</Text>
+              <Pressable onPress={siguiente} accessibilityRole="button" accessibilityLabel="Mes siguiente" style={s.flecha}>
+                <Text style={s.textoFlecha} maxFontSizeMultiplier={1.4}>›</Text>
+              </Pressable>
+            </View>
+            <GrillaMes anio={mes.anio} mes0={mes.mes0} hoy={hoy} elegido={elegido} conteos={conteos} onElegir={setElegido} />
+            <View style={s.leyenda} accessible accessibilityLabel="Punto lleno: todos los hábitos. Punto con borde: algunos.">
+              <View style={[s.punto, s.lleno]} /><Text style={s.textoLeyenda}>todos</Text>
+              <View style={[s.punto, s.parcial]} /><Text style={s.textoLeyenda}>algunos</Text>
+            </View>
+          </View>
+          <Text style={s.subtitulo} accessibilityRole="header">{fechaLarga(elegido)}{elegido === hoy ? ' · hoy' : ''}</Text>
+        </View>
+      }
+      ListEmptyComponent={<Text style={s.textoLeyenda}>Todavía no tienes hábitos.</Text>}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  lista: { padding: MARGEN, gap: ESPACIO.s, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  cabecera: { gap: ESPACIO.m, marginBottom: ESPACIO.xs },
+  titulo: { ...TIPO.titular, color: COLORES.texto },
+  // Margen de 12 a cada lado: 7 × 48 = 336 dp caben en 360 dp.
+  tarjeta: { backgroundColor: COLORES.tarjeta, borderRadius: RADIO.destacada, paddingVertical: ESPACIO.m,
+    marginHorizontal: CALENDARIO.margen - MARGEN, gap: ESPACIO.s },
+  mes: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: ESPACIO.xs },
+  flecha: { width: TOQUE_MIN, height: TOQUE_MIN, alignItems: 'center', justifyContent: 'center' },
+  textoFlecha: { ...TIPO.titulo, color: COLORES.texto },
+  nombreMes: { ...TIPO.subtitulo, color: COLORES.texto, flex: 1, textAlign: 'center' },
+  leyenda: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACIO.xs },
+  punto: { width: 8, height: 8, borderRadius: 4 },
+  lleno: { backgroundColor: COLORES.brasa },
+  parcial: { borderWidth: 1.5, borderColor: COLORES.brasa, marginLeft: ESPACIO.s },
+  textoLeyenda: { ...TIPO.leyenda, color: COLORES.secundario },
+  subtitulo: { ...TIPO.subtitulo, color: COLORES.texto, marginTop: ESPACIO.s },
+});

@@ -21,3 +21,14 @@
 - Paquetes: `expo-notifications`, `expo-sensors`, `react-native-svg`, `expo-build-properties` (sección 4.3); `@firebase/rules-unit-testing` (dev, ver DECISIONES).
 - Pruebas: 69/69; `tsc` y `expo lint` en verde.
 - **Pendiente del usuario:** desplegar las reglas (comando en `00_INDICE.md`).
+
+## 3c · Pantallas: terminada (sin probar en el teléfono)
+- Pila raíz `src/app/_layout.tsx`: `(tabs)`, `onboarding`, `ficha/[id]`, `explorar`. Proveedores: datos → cuenta → tema.
+- `useTema` (contexto aparte con la paleta estable): marcar no redibuja filas memoizadas.
+- Pestañas Hoy, Calendario, Tienda, Perfil (íconos SVG ocultos para TalkBack, etiquetas con tope 1,5).
+- Onboarding 6 pasos: bienvenida + aviso, cuenta o "Seguir sin cuenta", apodo + condiciones + consentimiento (Ley 21.719, opción de no subir), meta, plan + mascota gratis, compromiso.
+- Hoy: racha y mascota grandes, puntos, barra, filas con círculo de 48 dp, "+10" (180 ms, native driver).
+- Calendario: grilla `map` con key `AAAA-MM-DD`, punto lleno/contorno, lista ✓/✗/vacío del día elegido.
+- Ficha: 4 apartados + recordatorio + quitar de la rutina. Explorar: `FlatList` de recomendaciones.
+- Perfil: apodo, cuenta y respaldo, condición y consentimiento, meta, "Datos y medición", borrar cuenta y datos.
+- `npx expo export -p android`: bundle 4,7 MB (Hermes). Capas: el grep no devuelve nada.
