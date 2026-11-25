@@ -5,7 +5,7 @@
 ## Fase actual
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
-- **Fase 2 · Diseño: bocetos listos, espera visto bueno** (25-11-2026). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
+- **Fase 2 · Diseño: terminada** (25-11-2026, con visto bueno del usuario). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
 - Siguiente: F3a (datos v3, puntos derivados, lista del día).
 - Plazo de entrega: **27-11-2026, 23:59**.
 
@@ -41,4 +41,4 @@
 |---|---|---|---|---|
 | 25-11-2026 | F0 cierre | 53 % | 47 % | ventana compartida con la v1; reinicia a las 03:00 (hora de Chile) |
 | 25-11-2026 | F1 cierre | 77 % | 51 % | inicio no medido; reinicia en 33 min |
-| 25-11-2026 | F2 bocetos | 88 % | 52 % | regla cambiada por el usuario: seguir hasta el 100 % |
+| 25-11-2026 | F2 cierre | 89 % | 52 % | regla cambiada por el usuario: seguir hasta el 100 %; reinicia en 14 min |

@@ -633,8 +633,9 @@ export const CATALOGO: readonly HabitoRecomendado[] = [
         "Sigue el mismo guion cada vez, para que el ejercicio sea conocido y fácil.",
       ],
     },
-    nombre: 'Relajación guiada', meta: 'Una sesión de relajación guiada (en el estudio, de 45 min)', unidad: 'min',
-    diasSemana: 2,
+    nombre: 'Relajación guiada', meta: 'Una sesión de relajación guiada (en el estudio, 2 de 45 min en 4 semanas)', unidad: 'min',
+    // Ghergan p. 7: 2 sesiones en 4 semanas (semanas 1 y 3). 1 por semana es la meta mínima (F2, DECISIONES).
+    diasSemana: 1,
     descripcion: 'En el estudio fueron sesiones grupales dentro de la rehabilitación pulmonar.',
     precaucion: 'No hubo un grupo sin intervención, así que la mejora no se puede atribuir solo a la relajación.',
     notaSeguridad: 'No reemplaza el tratamiento de la ansiedad.',

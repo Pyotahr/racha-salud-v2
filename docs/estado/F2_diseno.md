@@ -1,4 +1,4 @@
-# F2 · Diseño (25-11-2026): esperando visto bueno del usuario
+# F2 · Diseño (25-11-2026): terminada (visto bueno del usuario)
 
 ## Qué se hizo
 - `src/constants/tema.ts`: paleta fija (`COLORES_BASE`) + 4 temas que cambian solo el acento: Brasa (gratis), Océano 300, Bosque 300, Lavanda 450 puntos. `paletaDeTema(id)` devuelve un objeto estable (sirve de valor de contexto). `COLORES` sigue existiendo (tema Brasa).
@@ -7,7 +7,7 @@
 - `src/data/mascotas.ts`: 3 mascotas originales como datos de formas SVG (≤ 40 formas), 3 poses (tranquilo, atento, contento), confianza 0–5 por días cumplidos (0, 3, 7, 14, 21, 30), accesorio con el color del tema en el nivel 5, etiqueta para TalkBack. Precio 600; la primera, gratis en el onboarding.
 - `scripts/bocetos.ts` → `docs/diseno/bocetos.html`: Hoy, Calendario-lista, Tienda, ficha (contenido real de "Tres comidas sin picoteo"), Hoy y Calendario con letra 2,0, hoja de mascotas por nivel, selector de tema y tabla de contraste. Se regenera con `node scripts/bocetos.ts`.
 - `DECISIONES.md`: ✗ apagada frente a Fang 2026 (p. 23) con mitigación; temas y precios; mascotas; etiquetas de pestañas con `maxFontSizeMultiplier={1.5}`.
-- `VERIFICAR.md`: propuesta para `relajacion-guiada` (Ghergan p. 7: 2 sesiones en 4 semanas) → `diasSemana: 1`. **No aplicada**: espera visto bueno.
+- `VERIFICAR.md`: propuesta para `relajacion-guiada` (Ghergan p. 7: 2 sesiones en 4 semanas) → `diasSemana: 1`. **Aplicada** con el visto bueno del usuario (también en `DECISIONES.md`).
 - Pruebas: 44/44 (6 nuevas), `tsc` y `expo lint` en verde.
 
 ## Reglas de diseño para la F3c
@@ -18,7 +18,6 @@
 - Hoy: la racha (brasa) y la mascota son lo único grande. "+10" con un salto ≤ 200 ms (native driver).
 - Tienda: "Nunca los pierdes por fallar un día"; sin rankings.
 
-## Pendiente
-- Visto bueno del usuario a los bocetos y a la corrección de `relajacion-guiada`.
-- Tras el visto bueno: aplicar la corrección, cerrar esta fase y commit final.
-- Siguiente: F3a (datos v3, puntos derivados, lista del día).
+## Cierre
+- El usuario aprobó los bocetos y la corrección de `relajacion-guiada` (25-11-2026).
+- Siguiente: F3a (datos v3, puntos derivados, lista del día). No empezada.

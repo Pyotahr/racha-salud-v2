@@ -100,3 +100,7 @@
 
 ## 25-11-2026 · Etiquetas de las pestañas con `maxFontSizeMultiplier={1.5}`
 **Motivo:** con letra 2,0, "Calendario" no cabe en un cuarto de 360 dp. El resto de la app escala completo (nunca `allowFontScaling={false}`), y TalkBack lee la etiqueta igual. El ícono va oculto para TalkBack (lección 4 de la v1).
+
+## 25-11-2026 · relajacion-guiada: `diasSemana` de 2 a 1 (aprobado por el usuario)
+**Antes:** `diasSemana: 2`, meta "(en el estudio, de 45 min)". **Ahora:** `diasSemana: 1`, meta "(en el estudio, 2 de 45 min en 4 semanas)".
+**Motivo:** Ghergan 2026, p. 7: "two 45-min group sessions, on the Wednesdays of weeks 1 and 3". El estudio hizo 0,5 sesiones por semana; 2 por semana lo cuadruplicaba. 1 es la meta semanal mínima de la app, así que sigue siendo `semanalDelEstudio: false`. Anotado en `VERIFICAR.md`.
