@@ -1,0 +1,81 @@
+# Registro de decisiones
+
+> Solo se agrega al final. Formato: fecha · decisión · motivo · costo.
+
+## 24-11-2026 · Lenguaje y stack: TypeScript + React Native (Expo SDK 58, Hermes, nueva arquitectura). No se migra.
+**Motivo:**
+1. La pauta pide la Unidad 3 (JavaScript, asincronía, React Native); los conceptos a demostrar (estado derivado, `map` con keys, `FlatList`, `useEffect` con limpieza, AsyncStorage) son de React.
+2. El lenguaje no es lo que calienta el teléfono (Unidad 2): consumen pantalla, radio y CPU/GPU sostenida. Esta app hace poco cómputo; la eficiencia sale de la disciplina de la interfaz (reglas en `CLAUDE.md`).
+3. React Native dibuja con vistas nativas; Hermes precompila a bytecode (arranque rápido, menos memoria); la nueva arquitectura evita serializar mensajes entre JS y nativo.
+4. TypeScript estricto detecta errores al escribir, no en producción, y modela bien datos, catálogo y claves de fecha.
+5. Una base de código para Android e iOS; si algo fuera crítico, se haría un módulo nativo para esa parte, no se reescribe todo.
+
+**Costo:** el paquete de JavaScript suma tamaño frente a una app nativa pura (va a las limitaciones del README).
+
+## 24-11-2026 · Fechas como texto local `AAAA-MM-DD` calculadas a mediodía (heredada de la app base)
+**Motivo:** `toISOString()` usa UTC y movería marcas al día siguiente en Chile; la medianoche no siempre existe (cambio de hora); las claves se ordenan como texto. Detalle en el README.
+
+## 24-11-2026 · Catálogo de evidencia embebido en el código (`src/data/catalogo.ts`), no en una base de datos ni en un servidor
+**Motivo:** la app es offline; el catálogo carga con el paquete, sin espera ni radio encendida; no se copia por pantalla (constantes con índices precalculados por id y por condición); queda versionado con la app y lo cubren pruebas (`catalogo.test.ts`). Las referencias APA se generan desde `bibliografia.md`, no se escriben a mano.
+**Costo:** actualizar la evidencia exige publicar otra versión de la app.
+
+## 24-11-2026 · Lo clínico va como "conversar", sin meta ni botón para agregarlo
+**Motivo:** insulina (plan tras hipoglucemia), déficit calórico y proteína dependen de una indicación profesional (regla 6). Se muestran con su evidencia y "Conversa esto con tu equipo de salud". Una prueba impide que una meta mencione insulina, déficit, calorías o proteína.
+
+## 24-11-2026 · Pasos y minutos se marcan a mano; la app no usa sensores
+**Motivo:** contar pasos mantendría el acelerómetro encendido (calor y batería). Los hábitos con pasos (De Craemer, Borges) se conservan porque la persona puede guiarse por su propio podómetro; la ficha lo explica. Se descartó Zahid 2025 (requiere medir la frecuencia cardíaca).
+
+## 24-11-2026 · Rachas con búsqueda binaria, aritmética de días y caché por referencia
+**Motivo:** la versión base tardaba 4,9 ms (mediana) y 8,1 ms (p95) por toque con 2.470 marcas (Node, con JIT), cinco veces sobre la meta de 1 ms. Se cambió: `Set` → búsqueda binaria sobre las marcas ordenadas; `sumarDias` (crea `Date`) → `numeroDia` (aritmética entera); largo de los tramos por búsqueda binaria (pigeonhole: marcas sin repetir); racha máxima en caché `WeakMap` por arreglo, actualizada por `alternarDia` mirando solo el tramo tocado; inserción en su lugar en vez de reordenar. Se mantienen las versiones de referencia (`rachaActual`, `cumplimientoMes`) y una prueba verifica que ambas dan lo mismo.
+**Resultado:** toque típico 12 µs con JIT y ~60 µs sin JIT (aproximación a Hermes). Detalle en `F1_catalogo.md`.
+**Costo:** el código de rachas es más largo y depende de un invariante (marcas ordenadas y sin repetir), que asegura `normalizarMarcas` al cargar.
+
+## 24-11-2026 · Las cifras del catálogo se verificaron contra el texto de los 50 PDF (Fase 2)
+**Motivo:** NotebookLM había mezclado comparaciones dentro de un grupo con comparaciones contra el control, puso metas que no estaban en los papers y atribuyó algunos hallazgos al hábito equivocado. Cinco subagentes buscaron cada cifra en el texto extraído con `pdftotext`, con página. Tres hábitos sin respaldo pasaron a "conversar" (bolos, insomnio, proteína).
+**Costo:** DM1 queda con 2 hábitos propios (más 3 generales que siempre se muestran). Se prefirió la honestidad a forzar 3 hábitos sin evidencia; la prueba lo exige así.
+
+## 24-11-2026 · Fondo negro real (#000000) en vez de #121212
+**Motivo:** en OLED, el negro apaga los píxeles (batería y calor, regla 1 de eficiencia). La elevación se marca con tarjetas `#17181B` y bordes, y el texto es `#F2F3F5` para evitar el halo del blanco puro sobre negro.
+**Costo:** en pantallas LCD se ve igual que #121212 (sin ahorro).
+
+## 24-11-2026 · Cuatro pestañas: Hoy, Calendario, Para ti, Mis hábitos
+**Motivo:** el perfil, "Borrar todos mis datos" (Ley 21.719) y "Datos y medición" viven dentro de Mis hábitos; menos pestañas significa menos carga cognitiva (pedido de personas mayores, Vazquez Galvez p. 7).
+
+## 24-11-2026 · Días de gracia sin culpa dentro de la meta semanal flexible (F3c)
+**Motivo:** el 56-62 % abandona las apps de hábitos y una racha rota mostrada bruscamente baja la autoeficacia (cuadernos 07, 09 y 10; ver `NOTEBOOKLM_ENFOQUE.md`).
+**Cómo:** los días de gracia son los de la meta flexible: con meta 5 de 7 hay 2 días libres por semana. `useSemana` calcula `gracia = 7 − meta − días sin marcar` (mínimo 0) y la fila muestra "Te quedan N días libres esta semana" mientras la meta siga alcanzable. `rachaSemanal` no corta con la semana en curso incompleta. Una racha en 0 nunca se muestra como fallo: no se escribe "0 semanas" ni mensajes de pérdida; la racha diaria y la máxima no cambian. Todo es derivado de las marcas, no se guarda nada.
+**Costo:** una semana que no llegó a la meta sí reinicia la racha semanal (se prefirió no inventar una segunda tolerancia sin respaldo).
+**Descartado:** progresión por niveles (no está en el "Must" de F2 y choca con "sin puntos ni premios"); solo se propondría con aprobación del usuario.
+
+## 24-11-2026 · Raíz con pila: pestañas y, encima, onboarding y ficha (F3)
+**Motivo:** con `onboarding` y `ficha` como pestañas ocultas (`href: null`) la prueba en la web mostró un bucle "Maximum update depth exceeded" y pantallas en blanco. Con una pila raíz (`(tabs)`, `onboarding`, `ficha/[id]`) desapareció, y "atrás" y `replace` se comportan como se espera.
+**Costo:** un archivo de layout más. Las rutas públicas no cambian (`/`, `/calendario`, `/para-ti`, `/habitos`).
+
+## 24-11-2026 · Degradado estático sin `expo-linear-gradient`
+**Motivo:** una dependencia menos (tamaño y arranque). La bienvenida usa 6 bandas de opacidad decreciente, sin animación. **Costo:** leve escalonado en pantallas de alta densidad.
+
+
+## 24-11-2026 · Sin línea de ayuda en crisis (por ahora)
+**Motivo:** decisión del usuario. Ninguno de los PDF trata líneas de ayuda ni derivación; solo usan el riesgo suicida como criterio de exclusión (Gaviria López p. 4, O'Neil p. 8). La app no hace diagnóstico ni seguimiento clínico y ya muestra "No reemplaza la indicación de tu equipo de salud". **Costo:** quien esté en crisis no ve un contacto directo en la app. Se puede revisar en una versión futura.
+
+---
+
+# Racha Salud v2
+
+> Las decisiones de arriba vienen de la v1 y siguen vigentes salvo que una de abajo las reemplace.
+
+## 25-11-2026 · La v2 parte de la plantilla `default@sdk-58` recortada, no de una copia de la v1
+**Motivo:** el prompt pide un proyecto nuevo con `create-expo-app`. Se dejó solo lo que usa la v2 y se copió desde la v1 la lógica probada (rachas, fechas, catálogo, medición) con sus pruebas.
+**Quitados:** `@expo/ui`, `expo-device`, `expo-font`, `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`. Sin código nativo que no se usa, el APK es más chico (sección 4.4) y arranca más rápido. Las transiciones cortas se hacen con `Animated` y native driver.
+**Se mantienen:** `expo-splash-screen` y `expo-system-ui` (fondo negro desde el arranque, sin destello blanco).
+**Costo:** si en la F3 hiciera falta Reanimated, se reinstala con `npx expo install` y se justifica aquí.
+
+## 25-11-2026 · Sin React Compiler (la plantilla lo traía activado)
+**Motivo:** la rúbrica pide demostrar `useMemo`, `React.memo` y `useCallback` escritos a mano (sección 6, regla 5), y la lógica de la v1 se midió sin compilador. Con el compilador, la memoización sería implícita y más difícil de mostrar en el informe.
+**Costo:** hay que memoizar a mano (como en la v1).
+
+## 25-11-2026 · Paquete Android `cl.utem.rachasalud`, distinto de la v1 (`cl.utem.racha`)
+**Motivo:** el prompt mide la RAM con `dumpsys meminfo cl.utem.rachasalud`. Con otro paquete, la v1 y la v2 pueden quedar instaladas a la vez en el mismo teléfono.
+
+## 25-11-2026 · `eas.json`: perfil `preview` con `distribution: internal` y `android.buildType: "apk"`
+**Motivo:** el APK se instala directo en el teléfono, sin tienda (docs.expo.dev/build-reference/apk, revisado el 25-11-2026). No hay perfil `development` porque necesitaría `expo-dev-client`, un paquete que no está en la sección 4.3.

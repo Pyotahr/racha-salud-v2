@@ -1,0 +1,35 @@
+# Racha Salud v2 · Índice de estado (raíz)
+
+> Se lee al inicio de cada sesión. Máximo 60 líneas. Prompt completo: `docs/PROMPT_V2.md`. La v1 está en `../habitos/` (solo referencia).
+
+## Fase actual
+- **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
+- **Siguiente: Fase 1 · Contenido.** Subagentes leen los PDF de las 29 fuentes del catálogo y extraen "cómo se logra" de cada hábito, con página. Verificar las cifras de Iurchenko (2017) y Yfantidou et al. (2021).
+- Plazo de entrega: **27-11-2026, 23:59**.
+
+## Archivos clave
+| Qué | Dónde |
+|---|---|
+| Prompt maestro (requisitos, fases, rúbrica, anexos) | `docs/PROMPT_V2.md` |
+| Reglas del proyecto | `CLAUDE.md` (+ `AGENTS.md` para Expo) |
+| Decisiones argumentadas (solo se agrega) | `docs/estado/DECISIONES.md` |
+| Cifras y pasos a confirmar en los PDF | `docs/estado/VERIFICAR.md` |
+| Resumen de cada fase | `docs/estado/F0_preparacion.md` … |
+| Fuente médica de la app | `src/data/catalogo.ts` (+ `referencias.ts`) |
+| Investigación y 50 PDF (fuera de git) | `docs/investigacion/` |
+| Lógica de rachas (de la v1; invariante: marcas ordenadas y sin repetir) | `src/utils/rachas.ts`, `fechas.ts` |
+| Tokens de diseño (base de la v1) | `src/constants/tema.ts` |
+| Compilación del APK | `eas.json` (perfil `preview`) |
+
+## Bloqueos
+- Ninguno para la F1 y la F2.
+- La F3b (Firebase) y la F4 (APK) esperan la aprobación del usuario.
+
+## Pendientes del usuario
+- Crear o aprobar el proyecto de Firebase (Spark) y la cuenta de Expo/EAS.
+- Si existe la rúbrica oficial del T08, compartirla para reemplazar la de la sección 12.
+
+## Uso de la ventana (5 h)
+| Fecha | Sesión | 5 h | Semanal | Nota |
+|---|---|---|---|---|
+| 25-11-2026 | F0 cierre | 53 % | 47 % | ventana compartida con la v1; reinicia a las 03:00 (hora de Chile) |
