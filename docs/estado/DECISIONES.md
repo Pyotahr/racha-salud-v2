@@ -83,3 +83,20 @@
 ## 25-11-2026 · Límites de Firebase Spark y ubicación, verificados en la documentación oficial
 **Verificado** (firebase.google.com/pricing y /docs/firestore/locations, 25-11-2026): Spark "No payment method needed"; Firestore (edición Standard) 1 GiB almacenado, 50.000 lecturas, 20.000 escrituras y 20.000 borrados al día; Authentication hasta 50.000 usuarios activos al mes. `southamerica-west1` (Santiago) existe como ubicación regional de Firestore, y la ubicación no se puede cambiar después de crear la base.
 **Decisión:** base en `southamerica-west1`, creada en modo producción (todo cerrado) hasta desplegar las reglas propias en la F3b; sin Google Analytics (regla 2 de eficiencia: nada de analítica).
+
+## 25-11-2026 · ✗ apagada en el calendario: decisión del usuario frente a Fang (2026)
+**Evidencia en contra:** Fang et al. (2026, n = 54, preprint), p. 23 del PDF: tres semanas después del estudio, la condición "Focus on past success" superó en 17,72 % la adherencia de los recordatorios y en 20,54 % la del apoyo social. Sugiere mostrar los éxitos, no las faltas.
+**Decisión del usuario:** la lista del día muestra ✗ en los hábitos no hechos de días pasados.
+**Mitigación (F2):** la ✗ es gris apagada (`faltaApagada` #6B6F78, 3,5:1: se ve, pero queda a menos de la mitad del contraste del ✓ brasa, 10,1:1); nunca rojo; sin textos de pérdida ni "rompiste tu racha"; solo en días pasados desde que existe el hábito (vacío antes de agregarlo y en días futuros); un toque la cambia a ✓ (mismo `alternarDia`); el ✓ y la racha siguen siendo lo único cálido y grande. Nunca se restan puntos por una ✗.
+**Costo:** puede pesar en quien tuvo una mala semana. Si las pruebas con personas lo muestran, se ofrece en Perfil "Ocultar los no hechos".
+
+## 25-11-2026 · Temas de color: solo cambia el acento; precios en puntos
+**Decisión:** Brasa (gratis, #FFB547), Océano 300 (#7EB0FF), Bosque 300 (#5BD69A), Lavanda 450 (#C4A1FF). Fondo #000000 y resto de la paleta fijos. El ✓ y la racha usan siempre brasa, aunque el tema sea otro.
+**Motivo:** con 3 hábitos cumplidos 5 días a la semana se ganan ~180 puntos semanales (10 × 15 + 30). Un tema cuesta 2 a 3 semanas: una meta alcanzable sin volverse el centro (Yfantidou 2021, p. 16: premios con cautela). Contraste de cada acento sobre la tarjeta ≥ 8:1, probado en `tema.test.ts`.
+
+## 25-11-2026 · Mascotas: datos de formas SVG, 3 poses y confianza 0 a 5
+**Decisión:** las 3 mascotas (pastor alemán, perrito blanco, oso) son dibujos propios hechos de círculos, elipses y trazos (≤ 40 formas), en `src/data/mascotas.ts`. La misma fuente dibuja la app (react-native-svg, F3d) y los bocetos. Poses: nivel 0–1 tranquilo, 2–3 atento, 4–5 contento; el nivel 5 agrega un accesorio con el color del tema. Confianza por días cumplidos con la mascota activa: 0, 3, 7, 14, 21 y 30. Precio 600 puntos (la primera, gratis en el onboarding).
+**Motivo:** arte original obligatorio (sección 5.4); SVG pequeño y estático (regla 1 de eficiencia); la confianza nunca baja: sin culpa.
+
+## 25-11-2026 · Etiquetas de las pestañas con `maxFontSizeMultiplier={1.5}`
+**Motivo:** con letra 2,0, "Calendario" no cabe en un cuarto de 360 dp. El resto de la app escala completo (nunca `allowFontScaling={false}`), y TalkBack lee la etiqueta igual. El ícono va oculto para TalkBack (lección 4 de la v1).

@@ -142,3 +142,8 @@
 |---|---|---|---|---|
 | ☐ | episodio-10-min, caminar-5000 | "Si aún no llegas, parte con poco y sube de a poco… algo es mejor que nada." | p. 13 (adultos) y 15 (personas mayores) del PDF | "Doing some physical activity is better than doing none"; "start by doing small amounts of physical activity, and gradually increase the frequency, intensity and duration over time" |
 | ☐ | Nota | La EPOC no está en la lista de condiciones crónicas de la guía (p. 18 del PDF: cáncer, hipertensión, DM2, VIH). Se usan las declaraciones generales para adultos y personas mayores. | p. 18 | — |
+
+## F2 · Propuesta pendiente: `diasSemana` de relajacion-guiada
+| Estado | Dato | Catálogo | PDF | Propuesta |
+|---|---|---|---|---|
+| ☐ espera visto bueno | Frecuencia | `diasSemana: 2` (por diseño) | Ghergan 2026, p. 7: "two 45-min group sessions, on the Wednesdays of weeks 1 and 3" (2 sesiones en 4 semanas) | `diasSemana: 1` y meta "Una sesión de relajación guiada (en el estudio, 2 de 45 min en 4 semanas)". 1 es la meta semanal mínima; sigue siendo más que el estudio, por eso `semanalDelEstudio: false`. |

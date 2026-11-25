@@ -5,7 +5,8 @@
 ## Fase actual
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
-- **Siguiente: Fase 2 · Diseño.** Revisar antes `diasSemana` de relajacion-guiada (ver F1).
+- **Fase 2 · Diseño: bocetos listos, espera visto bueno** (25-11-2026). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
+- Siguiente: F3a (datos v3, puntos derivados, lista del día).
 - Plazo de entrega: **27-11-2026, 23:59**.
 
 ## Archivos clave
@@ -19,7 +20,9 @@
 | Fuente médica de la app | `src/data/catalogo.ts` (+ `referencias.ts`) |
 | Investigación y 50 PDF (fuera de git) | `docs/investigacion/` |
 | Lógica de rachas (de la v1; invariante: marcas ordenadas y sin repetir) | `src/utils/rachas.ts`, `fechas.ts` |
-| Tokens de diseño (base de la v1) | `src/constants/tema.ts` |
+| Tokens y temas de color | `src/constants/tema.ts` |
+| Mascotas (formas SVG, poses, confianza) | `src/data/mascotas.ts` |
+| Bocetos de las pantallas | `docs/diseno/bocetos.html` (`node scripts/bocetos.ts`) |
 | Compilación del APK | `eas.json` (perfil `preview`) |
 
 ## Bloqueos
@@ -38,3 +41,4 @@
 |---|---|---|---|---|
 | 25-11-2026 | F0 cierre | 53 % | 47 % | ventana compartida con la v1; reinicia a las 03:00 (hora de Chile) |
 | 25-11-2026 | F1 cierre | 77 % | 51 % | inicio no medido; reinicia en 33 min |
+| 25-11-2026 | F2 bocetos | 88 % | 52 % | regla cambiada por el usuario: seguir hasta el 100 % |
