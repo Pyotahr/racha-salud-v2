@@ -1,5 +1,6 @@
 import type { ClaveDia, DatosHabitos, Habito } from '../types/habito.ts';
 import { inicioSemana, numeroDia, sumarDias } from './fechas.ts';
+import { hitosCacheados, pasarCacheHitos, PUNTOS_HITO } from './hitos.ts';
 import { alternarDia, diasEnSemana } from './rachas.ts';
 
 /** Puntos por cada día marcado y por cada semana que cumplió la meta (sección 5.4). */
@@ -53,6 +54,7 @@ function semanasCacheadas(ordenadas: readonly ClaveDia[], meta: number): number 
  */
 export function alternarDiaConPuntos(ordenadas: readonly ClaveDia[], dia: ClaveDia): ClaveDia[] {
   const nuevas = alternarDia(ordenadas, dia);
+  pasarCacheHitos(ordenadas, nuevas, dia);
   const previo = cacheSemanas.get(ordenadas);
   if (previo) {
     const domingo = sumarDias(inicioSemana(dia), 6);
@@ -68,13 +70,14 @@ export function puntosGanados(datos: DatosHabitos): number {
   let total = 0;
   for (const h of datos.habitos) {
     const marcas = datos.marcas[h.id] ?? [];
-    total += PUNTOS_MARCA * marcas.length + PUNTOS_SEMANA * semanasCacheadas(marcas, metaDe(h, datos));
+    total += PUNTOS_MARCA * marcas.length + PUNTOS_SEMANA * semanasCacheadas(marcas, metaDe(h, datos))
+      + PUNTOS_HITO * hitosCacheados(marcas);
   }
   return total;
 }
 
 /**
- * Puntos derivados, nunca guardados: 10 × marcas + 30 × semanas con la meta − compras.
+ * Puntos derivados, nunca guardados: 10 × marcas + 30 × semanas con la meta + 50 × hitos de racha (7, 14, 30) − compras.
  * Desmarcar resta lo que se había sumado; fallar un día no quita nada. Nunca baja de 0
  * (si alguien desmarca después de comprar, lo comprado no se pierde).
  * Con la caché, un toque cuesta O(marcas del hábito tocado); el resto es O(hábitos). Va en un useMemo.

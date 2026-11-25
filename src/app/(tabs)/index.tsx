@@ -21,6 +21,8 @@ import { fechaLarga } from '../../utils/fechas.ts';
 import { conteoDelDia, estaMarcado } from '../../utils/listaDia.ts';
 import { miles } from '../../utils/textos.ts';
 import { rutaDeHabito } from '../../utils/habitoPropio.ts';
+import { hitoAlMarcar, PUNTOS_HITO } from '../../utils/hitos.ts';
+import { rachaActualOrdenada } from '../../utils/rachas.ts';
 
 const esDePasos = (h: Habito) => !!h.origen && RECOMENDACION_POR_ID.get(h.origen)?.unidad === 'pasos';
 const SALTO = String.fromCharCode(10);
@@ -33,6 +35,7 @@ export default function HoyScreen() {
   const semanas = useSemana(datos, hoy);
   // Para el "+10": el último hábito marcado en esta visita (se monta una vez por marca).
   const [recien, setRecien] = useState<{ id: string; n: number } | null>(null);
+
 
   const podometro = usePasos();
   const { hayPasos } = podometro;
@@ -57,6 +60,14 @@ export default function HoyScreen() {
     () => datos.habitos.reduce((m, h) => Math.max(m, resumenes[h.id]?.rachaActual ?? 0), 0),
     [datos.habitos, resumenes],
   );
+  // Hito recién alcanzado (7, 14 o 30 días seguidos) con el último toque: derivado, no se guarda.
+  const hito = useMemo(() => {
+    if (!recien) return null;
+    const m = marcas[recien.id] ?? [];
+    const dias = estaMarcado(m, hoy) ? hitoAlMarcar(rachaActualOrdenada(m, hoy)) : null;
+    const nombre = habitos.find(h => h.id === recien.id)?.nombre ?? '';
+    return dias ? { nombre, dias } : null;
+  }, [recien, marcas, habitos, hoy]);
   const activa = datos.mascota.activa;
   const nivel = activa ? nivelDeConfianza(datos.mascota.confianza[activa] ?? 0) : 0;
   // Cuánto falta para el siguiente nivel (QA, hallazgo 11: "confianza 0 de 5" no decía cuánto faltaba).
@@ -66,7 +77,9 @@ export default function HoyScreen() {
     const hecho = estaMarcado(datos.marcas[item.id] ?? [], hoy);
     const sem = semanas[item.id];
     const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : 'Hábito propio';
+    const r = resumenes[item.id];
     const lineas = [sem ? `${sem.hechos} de ${sem.meta} esta semana` : '',
+      r ? `Racha ${r.rachaActual} · máxima ${r.rachaMaxima}` : '',
       esDePasos(item) && podometro.estado === 'listo' ? `${miles(pasosHoy)} pasos hoy` : ''];
     return (
       <FilaHabito id={item.id} nombre={item.nombre} meta={meta} estado={hecho ? 'hecho' : 'vacio'} editable
@@ -74,7 +87,7 @@ export default function HoyScreen() {
         onAlternar={onAlternar} onAbrir={onAbrir}
         detalle={lineas.filter(Boolean).join(SALTO)} masDiez={recien?.id === item.id && hecho ? recien.n : undefined} />
     );
-  }, [datos.marcas, hoy, semanas, podometro.estado, pasosHoy, recien, onAlternar, onAbrir]);
+  }, [datos.marcas, hoy, semanas, resumenes, podometro.estado, pasosHoy, recien, onAlternar, onAbrir]);
 
   if (estado === 'cargando') return <Aviso cargando titulo="Recuperando tus hábitos…" />;
   if (estado === 'error') {
@@ -118,6 +131,12 @@ export default function HoyScreen() {
               <Text style={s.secundario}>{hechos === total ? 'Todo cumplido hoy' : `${hechos} de ${total} hábitos hoy`}</Text>
             </View>
           ) : null}
+          {hito ? (
+            <View style={[s.tarjeta, s.hito]} accessibilityLiveRegion="polite">
+              <Text style={s.hitoTitulo}>¡{hito.dias} días seguidos!</Text>
+              <Text style={s.cuerpo}>Llevas {hito.dias} días con «{hito.nombre}». Ganaste {PUNTOS_HITO} puntos extra.</Text>
+            </View>
+          ) : null}
           {total > 0 && hechos === 0 ? (
             <Text style={s.pista}>Toca el círculo de un hábito cuando lo cumplas hoy.</Text>
           ) : null}
@@ -159,6 +178,9 @@ const s = StyleSheet.create({
   secundario: { ...TIPO.secundario, color: COLORES.secundario },
   pista: { ...TIPO.cuerpo, color: COLORES.texto },
   cuerpoFuerte: { ...TIPO.cuerpoFuerte, color: COLORES.texto },
+  cuerpo: { ...TIPO.cuerpo, color: COLORES.texto },
+  hito: { borderWidth: 1.5, borderColor: COLORES.brasa },
+  hitoTitulo: { ...TIPO.subtitulo, color: COLORES.brasa },
   tarjeta: { backgroundColor: COLORES.tarjeta, borderRadius: RADIO.tarjeta, padding: ESPACIO.l, gap: ESPACIO.s },
   enlace: { minHeight: TOQUE_MIN, justifyContent: 'center' },
   textoEnlace: { ...TIPO.cuerpoFuerte, textDecorationLine: 'underline' },

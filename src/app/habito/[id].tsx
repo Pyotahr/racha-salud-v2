@@ -5,26 +5,25 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BotonAtras, volver } from '../../components/BotonAtras.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
+import { EstadisticasHabito } from '../../components/EstadisticasHabito.tsx';
 import { Recordatorio } from '../../components/Recordatorio.tsx';
 import { Text } from '../../components/Texto.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { AVISO_MEDICO } from '../../data/catalogo.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
-import { useResumenes } from '../../hooks/useResumenes.ts';
 import { useTema } from '../../hooks/useTema.tsx';
+import { metaDe } from '../../utils/puntos.ts';
 
 /** Ficha de un hábito propio: racha, recordatorio y quitarlo. Sin los apartados del estudio (no tiene). */
 export default function HabitoPropioScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { datos, hoy, eliminar } = useHabitos();
-  const resumenes = useResumenes(datos, hoy);
   const p = useTema();
   const insets = useSafeAreaInsets();
   const [quitando, setQuitando] = useState(false);
   const habito = datos.habitos.find(h => h.id === id);
 
   if (!habito) return <Aviso titulo="No encontramos ese hábito" accion="Volver" onAccion={volver} />;
-  const r = resumenes[habito.id];
   const meta = habito.metaSemanal ?? datos.perfil?.metaSemanal;
 
   return (
@@ -34,7 +33,10 @@ export default function HabitoPropioScreen() {
         <Text style={s.chip}>Hábito propio</Text>
         <Text style={s.titulo} accessibilityRole="header">{habito.nombre}</Text>
         {meta ? <Text style={s.secundario}>Meta: {meta} de 7 días</Text> : null}
-        {r ? <Text style={s.cuerpo}>Racha actual: {r.rachaActual} · máxima: {r.rachaMaxima}</Text> : null}
+        <View style={s.tarjeta}>
+          <Text style={[s.etiqueta, { color: p.acento }]} accessibilityRole="header">Tu avance</Text>
+          <EstadisticasHabito marcas={datos.marcas[habito.id] ?? []} creado={habito.creado} hoy={hoy} meta={metaDe(habito, datos)} />
+        </View>
         <View style={s.tarjeta}>
           <Text style={[s.etiqueta, { color: p.acento }]}>Recordatorio</Text>
           <Recordatorio habito={habito} />

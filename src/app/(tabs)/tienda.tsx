@@ -1,4 +1,5 @@
 import { memo, useCallback, useState } from 'react';
+import { PUNTOS_HITO } from '../../utils/hitos.ts';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
@@ -46,7 +47,7 @@ export default function TiendaScreen() {
         <Text style={s.cuerpo}>puntos para canjear</Text>
       </View>
       <Text style={s.secundario}>
-        Ganas {PUNTOS_MARCA} por cada hábito cumplido y {PUNTOS_SEMANA} por cada semana que llegas a tu meta. Nunca los pierdes por fallar un día.
+        Ganas {PUNTOS_MARCA} por cada hábito cumplido, {PUNTOS_SEMANA} por cada semana que llegas a tu meta y {PUNTOS_HITO} por cada hito de 7, 14 y 30 días seguidos. Nunca los pierdes por fallar un día.
       </Text>
       {mensaje ? <Text style={[s.cuerpo, { color: p.acento }]} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
 

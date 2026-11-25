@@ -62,13 +62,13 @@ test('comprar: no alcanza, ya es tuyo, gratis y el tema base', () => {
 test('comprar descuenta el precio y lo que no alcanza no se compra', () => {
   const muchas = Array.from({ length: 30 }, (_, i) => `2026-10-${String(i + 1).padStart(2, '0')}`);
   const d = { ...con(muchas), habitos: [{ ...habito, creado: '2026-10-01', metaSemanal: 7 }] };
-  // 30 marcas = 300; semanas lun 5-dom 11, 12-18, 19-25 completas = 90.
-  assert.equal(puntos(d), 390);
-  assert.equal(comprar(d, itemTema('lavanda'), '2026-10-30').ok, false, 'lavanda cuesta 450');
+  // 30 marcas = 300; semanas lun 5-dom 11, 12-18, 19-25 completas = 90; 30 días seguidos = hitos 7, 14 y 30 = 150.
+  assert.equal(puntos(d), 540);
   const r = comprar(d, itemTema('oceano'), '2026-10-30');
   assert.ok(r.ok);
-  assert.equal(puntos(r.datos), 90);
-  assert.equal(comprar(r.datos, itemTema('bosque'), '2026-10-30').ok, false);
+  assert.equal(puntos(r.datos), 240);
+  assert.equal(comprar(r.datos, itemTema('lavanda'), '2026-10-30').ok, false, 'lavanda cuesta 450');
+  assert.equal(comprar(r.datos, itemTema('bosque'), '2026-10-30').ok, false, 'bosque cuesta 300');
 });
 
 test('la confianza sube una vez por día y nunca baja', () => {

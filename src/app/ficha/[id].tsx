@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotonAtras, volver } from '../../components/BotonAtras.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
+import { EstadisticasHabito } from '../../components/EstadisticasHabito.tsx';
 import { Recordatorio } from '../../components/Recordatorio.tsx';
 import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
@@ -13,6 +14,7 @@ import { AVISO_MEDICO, AVISO_PREPRINT, CONDICION_POR_ID, META_CONVERSAR, RECOMEN
 import { REFERENCIA_POR_ID } from '../../data/referencias.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
 import { usePasos } from '../../hooks/usePasos.tsx';
+import { metaDe } from '../../utils/puntos.ts';
 import { useTema } from '../../hooks/useTema.tsx';
 
 /**
@@ -21,7 +23,7 @@ import { useTema } from '../../hooks/useTema.tsx';
  */
 export default function FichaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { datos, agregar, eliminar } = useHabitos();
+  const { datos, hoy, agregar, eliminar } = useHabitos();
   const p = useTema();
   const insets = useSafeAreaInsets();
   const [errorEnlace, setErrorEnlace] = useState<string | null>(null);
@@ -63,6 +65,10 @@ export default function FichaScreen() {
               <View style={s.tarjeta}>
                 <Text style={[s.etiqueta, { color: p.acento }]}>En tu rutina</Text>
                 <Recordatorio habito={habito} />
+              </View>
+              <View style={s.tarjeta}>
+                <Text style={[s.etiqueta, { color: p.acento }]} accessibilityRole="header">Tu avance</Text>
+                <EstadisticasHabito marcas={datos.marcas[habito.id] ?? []} creado={habito.creado} hoy={hoy} meta={metaDe(habito, datos)} />
               </View>
               {rec.unidad === 'pasos' ? <TarjetaPasos estado={pasosPermiso.estado} pedirPermiso={pasosPermiso.pedirPermiso} /> : null}
             </>
