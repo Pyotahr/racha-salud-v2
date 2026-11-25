@@ -38,3 +38,10 @@
 - Temas: `paletaDeTema` vía `TemaProvider`; solo cambia el acento (✓ y racha siguen en brasa).
 - Mascotas: `src/components/DibujoMascota.tsx` traduce `src/data/mascotas.ts` a `react-native-svg` (misma fuente que los bocetos), con etiqueta para TalkBack y accesorio del tema en el nivel 5.
 - Confianza: `sumarConfianza` al cumplir hoy con la mascota activa (un día por mascota, nunca baja).
+
+## 3e · Recordatorios y podómetro: terminada (falta probar en el teléfono)
+- `src/services/notificaciones.ts`: canal, permiso, `DAILY` por hábito (id = hábito), cancelar uno o todos.
+- `src/hooks/useRecordatorio.ts` + `src/components/Recordatorio.tsx` (en la ficha): hora en pasos de 30 min, explicación antes del permiso, texto amable.
+- `useHabitos`: reprograma/cancela al cambiar la firma de recordatorios (otro teléfono); `eliminar` y borrar cuenta cancelan.
+- `src/services/podometro.ts` + `src/hooks/usePasos.ts`: solo con Hoy enfocada y en primer plano; tarjeta de permiso en Hoy.
+- `app.json`: `expo-build-properties` (arm64-v8a y armeabi-v7a, R8 y reducción de recursos), plugin de `expo-notifications`, permisos `ACTIVITY_RECOGNITION` y `POST_NOTIFICATIONS`, bloqueados alarma exacta y ubicación.

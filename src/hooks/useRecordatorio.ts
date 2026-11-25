@@ -3,10 +3,9 @@ import {
   cancelarRecordatorio, pedirPermisoNotificaciones, permisoNotificaciones, programarRecordatorio, type EstadoPermiso,
 } from '../services/notificaciones.ts';
 import type { Habito } from '../types/habito.ts';
+import { textoRecordatorio } from '../utils/textos.ts';
 import { useHabitos } from './useHabitos.tsx';
 
-/** Texto amable y sin culpa, uno solo por hábito (Ghose 2021: los avisos insistentes bajaron la adherencia). */
-export const textoRecordatorio = (nombre: string) => `¿Te acomoda ahora «${nombre}»? Si hoy no se puede, mañana sigue.`;
 
 /**
  * Recordatorio de un hábito. Las pantallas usan este hook; solo él toca `notificaciones.ts` (capas).

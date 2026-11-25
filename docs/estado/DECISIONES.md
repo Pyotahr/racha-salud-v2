@@ -129,3 +129,16 @@
 ## 25-11-2026 · Firebase se inicia a pedido y el documento se valida al bajar (F3b)
 **Decisión:** `nube.ts` crea la app de Firebase en el primer uso. Todo lo que baja pasa por `migrar` (la misma validación que los datos del teléfono). El hook `useCuenta` sincroniza al abrir, al pasar a segundo plano y cada 60 s solo si `datos` cambió (comparación por referencia, sin red).
 **Limitación:** si se cierra sesión y se entra con otra cuenta en el mismo teléfono, los datos locales se unen con los de la nueva cuenta. Para separar cuentas hay que usar "Borrar mis datos" antes.
+
+## 25-11-2026 · Recordatorios diarios inexactos y permisos bloqueados (F3e)
+**Decisión:** un recordatorio diario por hábito con `SchedulableTriggerInputTypes.DAILY` (entrega "bestEffort"), identificador = id del hábito, canal `recordatorios` creado antes de pedir el permiso (Android 13+). Se bloquean `SCHEDULE_EXACT_ALARM` y la ubicación en `app.json` (`blockedPermissions`).
+**Motivo:** la hora exacta no hace falta para un aviso amable, y la alarma exacta pide un permiso especial (Android 14 lo niega por defecto). Ubicación: la app no la usa (minimización y regla 3 de eficiencia). Docs SDK 58 revisadas el 25-11-2026.
+**Detalle:** los recordatorios viven en el teléfono. Si un hábito llega con hora desde la nube (otro teléfono), `useHabitos` lo programa aquí cuando ya hay permiso; si se borró en otro teléfono, lo cancela.
+
+## 25-11-2026 · Podómetro: conteo desde que se abre Hoy (F3e)
+**Decisión:** `Pedometer.watchStepCount` solo con Hoy enfocada y la app activa (`useFocusEffect` + `AppState`), con `remove()` en la limpieza. El permiso de actividad física se pide desde una tarjeta que explica para qué sirve. No se marca solo: la meta de los estudios no es una cifra diaria fija ("unos 2.000 pasos más", Bondzie; "5.000 separaban activos de poco activos", Borges), así que no se inventa un umbral.
+**Limitación:** en Android `getStepCountAsync` no existe (docs SDK 58): no hay historial del día; se dice en la app ("desde que abriste Hoy") y va al informe. Expo Go en Android no trae el permiso: se prueba con el APK.
+
+## 25-11-2026 · Tope de escala en los números del calendario y las flechas (F3c)
+**Decisión:** `maxFontSizeMultiplier={1.4}` solo en el número de cada celda (círculo de 36 dp dentro de 48 dp) y en los glifos ‹ › y − +. El resto del texto escala completo.
+**Motivo:** con letra 2,0 el número de dos cifras no cabe en el círculo y empuja la grilla fuera de 336 dp (lección 4 de la v1). TalkBack lee la etiqueta completa igual.

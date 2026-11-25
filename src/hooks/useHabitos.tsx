@@ -4,9 +4,10 @@ import { COLORES_HABITO, type TemaId } from '../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../data/catalogo.ts';
 import type { MascotaId } from '../data/mascotas.ts';
 import { borrarDatos, cargarDatos, DATOS_VACIOS, guardarDatos } from '../services/almacen.ts';
-import { cancelarRecordatorio } from '../services/notificaciones.ts';
+import { cancelarRecordatorio, permisoNotificaciones, programarRecordatorio } from '../services/notificaciones.ts';
 import type { ClaveDia, DatosHabitos, Habito, Perfil } from '../types/habito.ts';
 import { generarDemo } from '../utils/demo.ts';
+import { textoRecordatorio } from '../utils/textos.ts';
 import { claveDe, desdeClave } from '../utils/fechas.ts';
 import { estaMarcado } from '../utils/listaDia.ts';
 import { agregarMuestra, estadisticas, type Estadisticas } from '../utils/medicion.ts';
@@ -243,6 +244,28 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
   const reemplazar = useCallback((d: DatosHabitos) => setDatos(d), []);
 
   const puntos = useMemo(() => calcularPuntos(datos), [datos]);
+
+  // Los recordatorios son del teléfono: al bajar hábitos de la nube (otro teléfono) o al borrar uno allá,
+  // se reprograman o cancelan aquí. Solo corre cuando cambia la firma (id, hora y nombre), no en cada toque.
+  const firma = useMemo(
+    () => JSON.stringify(datos.habitos.filter(h => h.recordatorio).map(h => [h.id, h.recordatorio ?? '', h.nombre])),
+    [datos.habitos],
+  );
+  const programados = useRef<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    if (estado !== 'listo') return;
+    let vigente = true;
+    const lista = JSON.parse(firma) as [string, string, string][];
+    const ids = new Set(lista.map(([id]) => id));
+    (async () => {
+      for (const id of programados.current) if (!ids.has(id)) await cancelarRecordatorio(id);
+      if (lista.length && (await permisoNotificaciones()) === 'concedido') {
+        for (const [id, hora, nombre] of lista) if (vigente) await programarRecordatorio(id, hora, textoRecordatorio(nombre));
+      }
+      if (vigente) programados.current = ids;
+    })().catch(() => { if (vigente) setError('No se pudieron programar los recordatorios'); });
+    return () => { vigente = false; };
+  }, [firma, estado]);
 
   const valor = useMemo<ContextoHabitos>(() => ({
     estado, error, datos, hoy, puntos, msCarga, agregar, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
