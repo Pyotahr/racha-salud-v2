@@ -108,3 +108,12 @@
 ## 25-11-2026 · La pauta oficial reemplaza la rúbrica provisional de la sección 12 del prompt
 **Motivo:** el usuario entregó la pauta del profesor. Ahí está escrito todo lo que se evalúa (`PAUTA_OFICIAL.md`). Los cambios principales: el desarrollo tiene máximo 5 páginas, el video es de 5 a 10 minutos con voz y pesa 30 puntos, y se exigen diapositivas, la declaración de IA con 6 campos y 6 o más fuentes en APA 7.
 **Costo:** el informe de 15 apartados que pensaba el prompt pasa a un desarrollo de 5 páginas, con el detalle en los anexos.
+
+## 25-11-2026 · Modelo v3: `eliminados`, `actualizado` por hábito y confianza con `ultimo` (F3a)
+**Decisión:** al modelo de la sección 4.1 se agregan tres campos: `eliminados` (id → ms del borrado), `perfil.subirCondicion` y `mascota.ultimo` (último día que sumó confianza a cada mascota). `actualizado` es un número en ms.
+**Motivo:** con la unión de marcas, un hábito borrado en un teléfono volvería desde el otro; la lápida lo impide si el borrado es más nuevo que la última edición. `ultimo` hace que un día cuente una sola vez por mascota, así marcar y desmarcar no infla la confianza. `subirCondicion` es la opción "no subir mi condición a la nube" (Ley 21.719).
+**Costo:** las lápidas crecen con cada hábito borrado (unos 30 bytes cada una; despreciable frente al límite de 1 MiB del documento).
+
+## 25-11-2026 · Puntos derivados con piso en 0; la unión de marcas no propaga un desmarcado (F3a)
+**Decisión:** `puntos = max(0, 10 × marcas + 30 × semanas con la meta − compras)` (`src/utils/puntos.ts`). Las semanas van de lunes a domingo y se calculan en una pasada con `numeroDia`. Comprar falla si no alcanza (`tienda.ts`), así que el saldo solo llega a 0 si alguien desmarca después de comprar; lo comprado no se pierde.
+**Limitación reconocida:** la unión de conjuntos (sección 4.1) no sabe de desmarcados: si se desmarca un día en un teléfono y el otro lo tenía marcado, al sincronizar vuelve a aparecer. Se eligió así porque perder un día marcado duele más que tener que desmarcarlo dos veces. Va a las limitaciones del informe.

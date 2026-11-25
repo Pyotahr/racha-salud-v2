@@ -1,4 +1,5 @@
 import type { DatosHabitos } from '../types/habito.ts';
+import { DATOS_VACIOS } from './migracion.ts';
 import { sumarDias } from './fechas.ts';
 
 const BASE = [
@@ -17,12 +18,12 @@ export function generarDemo(hoy: string, dias = 730): DatosHabitos {
   let semilla = 21719;
   const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647; // Park-Miller
   const inicio = sumarDias(hoy, -(dias - 1));
-  const habitos = BASE.map((b, i) => ({ id: `demo-${i}`, nombre: b.nombre, color: b.color, creado: inicio }));
+  const habitos = BASE.map((b, i) => ({ id: `demo-${i}`, nombre: b.nombre, color: b.color, creado: inicio, actualizado: 0 }));
   const marcas: DatosHabitos['marcas'] = {};
   habitos.forEach((h, i) => {
     const lista: string[] = [];
     for (let k = 0; k < dias; k++) if (azar() < BASE[i].prob) lista.push(sumarDias(inicio, k));
     marcas[h.id] = lista;
   });
-  return { version: 2, perfil: null, habitos, marcas };
+  return { ...DATOS_VACIOS, habitos, marcas };
 }
