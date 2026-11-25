@@ -1,6 +1,8 @@
 # F4 · Teléfono (25-11-2026): APK listo, falta el teléfono
 
 ## APK (compilación `preview`)
+- **1.0.1 (vigente):** https://expo.dev/artifacts/eas/eidRZ11Rbmz45TsNFQwbY8GFp1LNDyceqv2yOTryR-Q.apk · 49,7 MB · commit `b06c254` · build `a4368d32` · hasta el 09-12-2026. Trae los arreglos de la primera prueba. versionCode sigue en 1 (el perfil `preview` no lo sube): instala encima de la 1.0.0 porque la firma es la misma.
+- 1.0.0 (anterior, abajo):
 - Página de la compilación: https://expo.dev/accounts/pyotrs-team/projects/racha-salud-v2/builds/62ecf231-535c-4d6b-aba9-06f7902dec24
 - Descarga directa del `.apk`: https://expo.dev/artifacts/eas/TgOQJK5gnEHGF5S9bwihpDy5R-3bAy4xPv064Sc84Qk.apk (EAS lo guarda hasta el 09-12-2026).
 - Compilado desde el commit `18e8542` (cierre de la F3). versionCode 1 (remoto), versión 1.0.0.

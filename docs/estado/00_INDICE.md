@@ -7,7 +7,7 @@
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
 - **Fase 2 · Diseño: terminada** (25-11-2026, con visto bueno del usuario). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
 - **Fase 3 · Implementación: terminada en código** (25-11-2026). 3a a 3f con commit, revisión de código y `/simplify` aplicados, `expo-doctor` 20/20, 81/81 pruebas. Falta probar en el teléfono (F4). Detalle en `F3_implementacion.md`.
-- **Fase 4 · Teléfono: primera prueba hecha** (25-11-2026). Observaciones del usuario arregladas en código (89/89 pruebas); falta APK nuevo, repetir la lista y medir. Detalle en `F4_telefono.md`.
+- **Fase 4 · Teléfono: primera prueba hecha** (25-11-2026). Observaciones arregladas (89/89 pruebas) y APK 1.0.1 compilado; falta repetir la lista y medir. Detalle en `F4_telefono.md`.
 - **Fase 5 · Entrega: borrador listo** (25-11-2026). Informe PDF (desarrollo 4 de 5 páginas), declaración de IA, diapositivas y README, con marcadores `[PENDIENTE]`. Detalle y lista del usuario en `F5_entrega.md`.
 - Plazo de entrega: **27-11-2026, 23:59** (enviar el 26).
 
