@@ -102,7 +102,7 @@ export default function HoyScreen() {
           ) : null}
           {total > 0 ? (
             <View style={s.progreso}>
-              <BarraProgreso valor={hechos / total} color={COLORES.brasa} />
+              <BarraProgreso valor={hechos / total} color={COLORES.brasa} etiqueta="Hábitos de hoy" />
               <Text style={s.secundario}>{hechos === total ? 'Todo cumplido hoy' : `${hechos} de ${total} hábitos hoy`}</Text>
             </View>
           ) : null}

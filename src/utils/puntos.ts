@@ -1,5 +1,6 @@
 import type { ClaveDia, DatosHabitos, Habito } from '../types/habito.ts';
-import { numeroDia } from './fechas.ts';
+import { inicioSemana, numeroDia, sumarDias } from './fechas.ts';
+import { alternarDia, diasEnSemana } from './rachas.ts';
 
 /** Puntos por cada día marcado y por cada semana que cumplió la meta (sección 5.4). */
 export const PUNTOS_MARCA = 10;
@@ -44,6 +45,22 @@ function semanasCacheadas(ordenadas: readonly ClaveDia[], meta: number): number 
   const semanas = semanasCumplidas(ordenadas, meta);
   cacheSemanas.set(ordenadas, { meta, semanas });
   return semanas;
+}
+
+/**
+ * alternarDia (rachas.ts, sin cambios) + actualización de la caché de semanas mirando solo la semana del día tocado:
+ * dos búsquedas binarias en vez de recorrer todo el historial. Es lo que usa la app en cada toque.
+ */
+export function alternarDiaConPuntos(ordenadas: readonly ClaveDia[], dia: ClaveDia): ClaveDia[] {
+  const nuevas = alternarDia(ordenadas, dia);
+  const previo = cacheSemanas.get(ordenadas);
+  if (previo) {
+    const domingo = sumarDias(inicioSemana(dia), 6);
+    const antes = diasEnSemana(ordenadas, domingo) >= previo.meta ? 1 : 0;
+    const despues = diasEnSemana(nuevas, domingo) >= previo.meta ? 1 : 0;
+    cacheSemanas.set(nuevas, { meta: previo.meta, semanas: previo.semanas - antes + despues });
+  }
+  return nuevas;
 }
 
 /** Puntos ganados (sin restar compras). */

@@ -7,8 +7,8 @@ import { generarDemo } from './demo.ts';
 import { diasDelMes, sumarDias } from './fechas.ts';
 import { conteoDelDia, listaDelDia } from './listaDia.ts';
 import { estadisticas } from './medicion.ts';
-import { puntos } from './puntos.ts';
-import { alternarDia, resumir } from './rachas.ts';
+import { alternarDiaConPuntos, puntos } from './puntos.ts';
+import { resumir } from './rachas.ts';
 import { unirDatos } from './sincronizacion.ts';
 
 process.env.TZ = 'America/Santiago';
@@ -19,13 +19,14 @@ const CALENTAMIENTO = 200;
 
 test('toque v2 completo (rachas + puntos + lista del día + 30 celdas) < 1 ms con 2 años de datos', t => {
   let datos = generarDemo(HOY);
+  puntos(datos); // la app calcula los puntos al abrir (useMemo); los toques siguientes usan la caché
   const mes = diasDelMes(2026, 10);
   const tiempos: number[] = [];
   for (let i = 0; i < REPETICIONES + CALENTAMIENTO; i++) {
     const id = datos.habitos[i % datos.habitos.length].id;
     const dia = sumarDias(HOY, -(i % 28));
     const t0 = performance.now();
-    datos = { ...datos, marcas: { ...datos.marcas, [id]: alternarDia(datos.marcas[id], dia) } };
+    datos = { ...datos, marcas: { ...datos.marcas, [id]: alternarDiaConPuntos(datos.marcas[id], dia) } };
     for (const h of datos.habitos) resumir(datos.marcas[h.id], h.creado, HOY, 2026, 10);
     puntos(datos);
     listaDelDia(datos, dia, HOY);

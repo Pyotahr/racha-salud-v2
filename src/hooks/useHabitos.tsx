@@ -11,8 +11,8 @@ import { textoRecordatorio } from '../utils/textos.ts';
 import { claveDe, desdeClave } from '../utils/fechas.ts';
 import { estaMarcado } from '../utils/listaDia.ts';
 import { agregarMuestra, estadisticas, type Estadisticas } from '../utils/medicion.ts';
-import { puntos as calcularPuntos } from '../utils/puntos.ts';
-import { alternarDia, resumir } from '../utils/rachas.ts';
+import { alternarDiaConPuntos, puntos as calcularPuntos } from '../utils/puntos.ts';
+import { resumir } from '../utils/rachas.ts';
 import { comprar as comprarItem, itemMascota, itemTema, posee, sumarConfianza } from '../utils/tienda.ts';
 
 type Estado = 'cargando' | 'error' | 'listo';
@@ -198,7 +198,7 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     const d0 = datosRef.current;
     const t0 = performance.now();
     const previas = d0.marcas[id] ?? [];
-    const nuevas = alternarDia(previas, dia);
+    const nuevas = alternarDiaConPuntos(previas, dia);
     const f = desdeClave(hoy);
     for (const h of d0.habitos) resumir(h.id === id ? nuevas : d0.marcas[h.id] ?? [], h.creado, hoy, f.getFullYear(), f.getMonth());
     calcularPuntos({ ...d0, marcas: { ...d0.marcas, [id]: nuevas } });
@@ -206,7 +206,7 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     const marca = !estaMarcado(previas, dia);
     setDatos(d => ({
       ...d,
-      marcas: { ...d.marcas, [id]: alternarDia(d.marcas[id] ?? [], dia) },
+      marcas: { ...d.marcas, [id]: alternarDiaConPuntos(d.marcas[id] ?? [], dia) },
       // Cumplir hoy le suma un día de confianza a la mascota activa (una vez por día; nunca resta).
       mascota: marca && dia === hoy ? sumarConfianza(d.mascota, hoy) : d.mascota,
     }));

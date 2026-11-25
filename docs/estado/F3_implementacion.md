@@ -45,3 +45,10 @@
 - `useHabitos`: reprograma/cancela al cambiar la firma de recordatorios (otro teléfono); `eliminar` y borrar cuenta cancelan.
 - `src/services/podometro.ts` + `src/hooks/usePasos.ts`: solo con Hoy enfocada y en primer plano; tarjeta de permiso en Hoy.
 - `app.json`: `expo-build-properties` (arm64-v8a y armeabi-v7a, R8 y reducción de recursos), plugin de `expo-notifications`, permisos `ACTIVITY_RECOGNITION` y `POST_NOTIFICATIONS`, bloqueados alarma exacta y ubicación.
+
+## 3f · Pulido y accesibilidad: terminada en código (falta TalkBack y letra 2,0 en el teléfono)
+- `src/utils/accesibilidad.test.ts`: todo `Pressable` con `accessibilityRole` (26), sin `allowFontScaling={false}`, topes de escala solo 1,4-1,5, capas, sin `console.log`, `FlatList` con `keyExtractor`.
+- Toques ≥ 48 dp revisados (filas, celdas, flechas, enlaces, pasos de hora, pestañas 56 dp). Ninguna fila fija su alto.
+- "Datos y medición" en Perfil: lectura al abrir, último toque, mediana y p95, subida a la nube, marcas, datos de prueba.
+- Rendimiento: `rendimientoV3.test.ts`; puntos con caché + `alternarDiaConPuntos`. Sin JIT 316 / 515 µs (antes 1.056 / 1.484). Ver DECISIONES.
+- La vista web para revisar pantallas no se abrió (el inicio del servidor fue rechazado en la ejecución automática).

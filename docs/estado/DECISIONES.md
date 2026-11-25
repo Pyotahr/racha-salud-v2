@@ -142,3 +142,8 @@
 ## 25-11-2026 · Tope de escala en los números del calendario y las flechas (F3c)
 **Decisión:** `maxFontSizeMultiplier={1.4}` solo en el número de cada celda (círculo de 36 dp dentro de 48 dp) y en los glifos ‹ › y − +. El resto del texto escala completo.
 **Motivo:** con letra 2,0 el número de dos cifras no cabe en el círculo y empuja la grilla fuera de 336 dp (lección 4 de la v1). TalkBack lee la etiqueta completa igual.
+
+## 25-11-2026 · Puntos con caché por arreglo y actualización por semana (F3f, medición propia)
+**Problema medido:** el toque completo de la v2 (rachas de los 5 hábitos + puntos + lista del día + conteos de las 30 celdas, 2.448 marcas) daba en Node **sin JIT** (aproximación a Hermes, `npm run medir:sin-jit`) **1.056 µs de mediana y 1.484 µs de p95**: sobre la meta de 1 ms. Con JIT: 172 / 287 µs. Los puntos se llevaban 127 µs con JIT porque recorrían todas las marcas.
+**Cambio:** `semanasCumplidas` en caché `WeakMap` por arreglo de marcas (como la racha máxima de la v1) y `alternarDiaConPuntos`, que llama a `alternarDia` sin cambiarlo y actualiza la caché mirando solo la semana del día tocado (dos búsquedas binarias). Una prueba compara contra el recálculo completo.
+**Resultado:** sin JIT **316 µs de mediana y 515 µs de p95**; con JIT 70 / 102 µs. Unir con la nube 2 años de datos: ~1 ms de mediana sin JIT. Falta repetirlo en el teléfono (F4, "Datos y medición").

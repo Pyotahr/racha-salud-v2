@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DatosHabitos } from '../types/habito.ts';
 import { DATOS_VACIOS } from './migracion.ts';
-import { puntos, semanasCumplidas } from './puntos.ts';
+import { alternarDiaConPuntos, puntos, semanasCumplidas } from './puntos.ts';
 import { alternarDia } from './rachas.ts';
 import { comprar, itemMascota, itemTema, posee, sumarConfianza } from './tienda.ts';
 
@@ -78,4 +78,15 @@ test('la confianza sube una vez por día y nunca baja', () => {
   assert.equal(sumarConfianza(m1, '2026-11-02'), m1);
   assert.equal(sumarConfianza(m1, '2026-11-03').confianza.oso, 2);
   assert.equal(sumarConfianza({ ...m0, activa: null }, '2026-11-02').confianza.oso, undefined);
+});
+
+test('alternarDiaConPuntos da lo mismo que recalcular todo', () => {
+  const muchas = Array.from({ length: 60 }, (_, i) => `2026-0${i < 30 ? 9 : 8}-${String((i % 30) + 1).padStart(2, '0')}`).sort();
+  let d = { ...con(muchas), habitos: [{ ...habito, creado: '2026-08-01', metaSemanal: 4 }] };
+  puntos(d);
+  for (const dia of ['2026-09-03', '2026-09-03', '2026-08-15', '2026-09-30', '2026-10-01', '2026-08-15']) {
+    const nuevas = alternarDiaConPuntos(d.marcas.a, dia);
+    d = { ...d, marcas: { a: nuevas } };
+    assert.equal(puntos(d), puntos({ ...d, marcas: { a: nuevas.slice() } }), dia);
+  }
 });
