@@ -12,7 +12,7 @@ Entregable del tema T08 (diario de hábitos) para Desarrollo de Aplicaciones Mó
 
 ## Instalar el APK
 
-1. En el teléfono Android, abre: https://expo.dev/artifacts/eas/PjHe6hH8rwqOtM94wPSPvH4GdBiwlXDlJqawJosQT6o.apk (versión 1.0.2, 49,7 MB; disponible hasta el 09-12-2026).
+1. En el teléfono Android, abre: https://expo.dev/artifacts/eas/rvvUiLn_o_fSp9ttiPD5zN8-8YvAK_LgrrJKwPaPbQc.apk (versión 1.0.3, 49,7 MB; disponible hasta el 09-12-2026).
 2. Permite instalar desde esa fuente solo para este archivo.
 3. Abre **Racha Salud**. Puedes crear una cuenta o tocar "Seguir sin cuenta".
 
