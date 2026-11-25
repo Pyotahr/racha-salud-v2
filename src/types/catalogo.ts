@@ -71,6 +71,20 @@ export interface HabitoRecomendado {
   /** Nota de seguridad propia de la app (no viene del estudio), cuando el cambio puede chocar con un tratamiento. */
   notaSeguridad?: string;
   evidencia: readonly Evidencia[];
+  /** "Cómo se logra este hábito": solo en tipo "habito". Los "conversar" no llevan pasos. */
+  comoSeLogra?: ComoSeLogra;
+}
+
+/** Pasos sacados del protocolo de la intervención (o de una guía oficial), con su página. Ver VERIFICAR.md. */
+export interface ComoSeLogra {
+  /** De 3 a 5 pasos concretos y seguros. */
+  pasos: readonly string[];
+  /** Id de `referencias.ts` (paper o guía oficial). */
+  refId: string;
+  /** Otras fuentes citadas en `paginas` (ids de `referencias.ts`). */
+  otrasRefIds?: readonly string[];
+  /** Página(s) del PDF o de la guía, p. ej. "p. 5-6". */
+  paginas: string;
 }
 
 /** Principio de diseño de la app respaldado por el cuaderno 10. */

@@ -56,6 +56,8 @@ export const REFERENCIAS: readonly Referencia[] = [
     "Ghergan, A., Herer, B., Larue, F., Sambourg, D., Segundo, I., Bocahu, Y., Moulin, C., Delignieres, A., Similowski, T., Morelot-Panzini, C., & Anllo, H. (2026). Hypnosis versus relaxation for anxiety in COPD pulmonary rehabilitation: a cluster-randomized trial [Preprint]. medRxiv. https://doi.org/10.64898/2026.07.20.26358482"),
   r("borges-2026", "medRxiv", "https://doi.org/10.64898/2026.04.13.26350788",
     "Borges, P., Freire, A. P. F., Pedroso, M. A., Spolador de Alencar Silva, B., Lima, F. F., Uzeloto, J. S., Gobbo, L. A., Grigoletto, I., & Cipulo Ramos, E. M. (2026). ARE NUTRITIONAL ASPECTS AND BODY COMPOSITION ASSOCIATED WITH THE CAN DO, DO DO CONCEPT IN PEOPLE WITH COPD IN LATIN AMERICA? AN OBSERVATIONAL STUDY [Preprint]. medRxiv. https://doi.org/10.64898/2026.04.13.26350788"),
+  r("ma-2023", "arXiv", "https://arxiv.org/abs/2310.14342",
+    "Ma, Y., Polydorides, A., Joshi, J., & Cho, Y. (2023). PulmoBell: Home-based Pulmonary Rehabilitation Assistive Technology for People with COPD [Preprint]. arXiv. https://arxiv.org/abs/2310.14342"),
   r("chalise-2026", "medRxiv", "https://doi.org/10.64898/2026.01.15.26344207",
     "Chalise, S., Nauha, L., Korpelainen, R., Niemela, M., & Farrahi, V. (2026). ASSOCIATION BETWEEN SLEEP REGULARITY AND SYMPTOMS OF ANXIETY AND DEPRESSION IN MIDDLE-AGED ADULTS [Preprint]. medRxiv. https://doi.org/10.64898/2026.01.15.26344207"),
   r("zhang-2026", "medRxiv", "https://doi.org/10.64898/2026.05.18.26353464",

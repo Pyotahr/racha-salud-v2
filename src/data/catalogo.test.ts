@@ -84,3 +84,23 @@ test('recomendar: suma general, no repite y devuelve la misma referencia', () =>
   assert.equal(recomendar(['dm2', 'salud-mental']), mixto, 'debería reutilizar el resultado');
   assert.ok(Object.isFrozen(mixto));
 });
+
+test('comoSeLogra: todo hábito tiene 3 a 5 pasos con fuente y página; los "conversar" no tienen', () => {
+  let habitos = 0;
+  for (const x of CATALOGO) {
+    if (x.tipo === 'conversar') {
+      assert.equal(x.comoSeLogra, undefined, `${x.id}: un "conversar" no lleva pasos`);
+      continue;
+    }
+    habitos++;
+    const c = x.comoSeLogra;
+    assert.ok(c, `${x.id}: falta comoSeLogra`);
+    assert.ok(c.pasos.length >= 3 && c.pasos.length <= 5, `${x.id}: ${c.pasos.length} pasos`);
+    assert.ok(c.pasos.every(p => p.trim().length > 0), `${x.id}: paso vacío`);
+    assert.ok(/p\. \d/.test(c.paginas), `${x.id}: falta la página`);
+    for (const id of [c.refId, ...(c.otrasRefIds ?? [])]) {
+      assert.ok(REFERENCIA_POR_ID.has(id), `${x.id}: referencia ${id} no existe`);
+    }
+  }
+  assert.equal(habitos, 29);
+});

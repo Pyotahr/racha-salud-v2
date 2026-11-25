@@ -4,7 +4,8 @@
 
 ## Fase actual
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
-- **Siguiente: Fase 1 · Contenido.** Subagentes leen los PDF de las 29 fuentes del catálogo y extraen "cómo se logra" de cada hábito, con página. Verificar las cifras de Iurchenko (2017) y Yfantidou et al. (2021).
+- **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
+- **Siguiente: Fase 2 · Diseño.** Revisar antes `diasSemana` de relajacion-guiada (ver F1).
 - Plazo de entrega: **27-11-2026, 23:59**.
 
 ## Archivos clave
@@ -14,7 +15,7 @@
 | Reglas del proyecto | `CLAUDE.md` (+ `AGENTS.md` para Expo) |
 | Decisiones argumentadas (solo se agrega) | `docs/estado/DECISIONES.md` |
 | Cifras y pasos a confirmar en los PDF | `docs/estado/VERIFICAR.md` |
-| Resumen de cada fase | `docs/estado/F0_preparacion.md` … |
+| Resumen de cada fase | `docs/estado/F0_preparacion.md`, `F1_contenido.md` … |
 | Fuente médica de la app | `src/data/catalogo.ts` (+ `referencias.ts`) |
 | Investigación y 50 PDF (fuera de git) | `docs/investigacion/` |
 | Lógica de rachas (de la v1; invariante: marcas ordenadas y sin repetir) | `src/utils/rachas.ts`, `fechas.ts` |
