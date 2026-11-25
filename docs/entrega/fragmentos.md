@@ -16,3 +16,14 @@
 - `src/utils/sincronizacion.ts:8` (`unirMarcas`): merge de dos listas ordenadas en O(n + m).
 - `src/utils/sincronizacion.ts:52` (`unirDatos`): gana el `actualizado` más reciente por hábito; lápidas para los borrados.
 - `src/utils/sincronizacion.ts:95` (`datosParaNube`): minimización (Ley 21.719).
+
+## Asincronía y efectos con limpieza
+- `src/hooks/useCuenta.tsx:77`: `useEffect(() => nube.escucharSesion(...), [])` · la suscripción de Auth devuelve su propia función de limpieza.
+- `src/hooks/useCuenta.tsx:138`: `setInterval` de 60 s + `AppState` (segundo plano), ambos limpiados en el `return`.
+- `src/hooks/useCuenta.tsx:83` (`subir`): `try/catch/finally`, mensaje en español y medición del tiempo de subida.
+- `src/hooks/useHabitos.tsx` (restauración): patrón `vigente` para ignorar una promesa que responde tarde.
+
+## Nube y seguridad
+- `src/services/nube.ts:29`: `initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })`.
+- `src/services/nube.ts:80` (`borrarCuenta`): reautenticar → borrar documento → borrar usuario (Ley 21.719).
+- `firestore.rules:39`: `match /usuarios/{uid}` con `esDueno(uid)`; `list` cerrado; forma y tamaño acotados. Pruebas: `pruebas-reglas/reglas.test.ts` (7/7 en el emulador).

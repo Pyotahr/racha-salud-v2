@@ -45,3 +45,6 @@ yarn-error.*
 
 # pauta oficial del profesor (copia local, no se publica)
 docs/referencia/pauta_U3_oficial.html
+
+# Emulador de Firebase
+*-debug.log

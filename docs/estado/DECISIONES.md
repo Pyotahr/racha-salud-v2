@@ -117,3 +117,15 @@
 ## 25-11-2026 · Puntos derivados con piso en 0; la unión de marcas no propaga un desmarcado (F3a)
 **Decisión:** `puntos = max(0, 10 × marcas + 30 × semanas con la meta − compras)` (`src/utils/puntos.ts`). Las semanas van de lunes a domingo y se calculan en una pasada con `numeroDia`. Comprar falla si no alcanza (`tienda.ts`), así que el saldo solo llega a 0 si alguien desmarca después de comprar; lo comprado no se pierde.
 **Limitación reconocida:** la unión de conjuntos (sección 4.1) no sabe de desmarcados: si se desmarca un día en un teléfono y el otro lo tenía marcado, al sincronizar vuelve a aparecer. Se eligió así porque perder un día marcado duele más que tener que desmarcarlo dos veces. Va a las limitaciones del informe.
+
+## 25-11-2026 · Pruebas de reglas con el emulador: `@firebase/rules-unit-testing` (dev) y `firebase-tools@13.35.1` por `npx` (F3b)
+**Decisión:** `@firebase/rules-unit-testing` 6.0 como dependencia de desarrollo (instalada con `npx expo install -- --save-dev`). `firebase-tools` no se instala: el script `npm run test:reglas` lo corre con `npx` y una versión fija. Proyecto `demo-racha-salud` (el emulador no toca el proyecto real ni pide iniciar sesión).
+**Motivo:** el prompt exige probar las reglas. Ninguno de los dos entra al APK (no son dependencias de la app), así que no suman tamaño ni RAM. Se usa la 13.35.1 porque firebase-tools 15 exige Java 21 y el PC tiene Java 17.
+**Costo:** la primera vez, `npx` descarga firebase-tools y el emulador (unos 100 MB, fuera del proyecto).
+
+## 25-11-2026 · `getReactNativePersistence`: declaración de tipos propia (F3b)
+**Verificado** en `node_modules/@firebase/auth` 1.13.11 (firebase 13.4.0): la función existe en la versión React Native (`dist/rn`, que Metro elige con la condición `react-native`) y su comentario indica importarla desde `firebase/auth`; los tipos públicos no la declaran (problema conocido, firebase-js-sdk#9316). **Decisión:** `src/types/firebase-rn.d.ts` completa solo el tipo. Firestore se inicia con `initializeFirestore(app, { ignoreUndefinedProperties: true })` y caché en memoria (sin IndexedDB en React Native).
+
+## 25-11-2026 · Firebase se inicia a pedido y el documento se valida al bajar (F3b)
+**Decisión:** `nube.ts` crea la app de Firebase en el primer uso. Todo lo que baja pasa por `migrar` (la misma validación que los datos del teléfono). El hook `useCuenta` sincroniza al abrir, al pasar a segundo plano y cada 60 s solo si `datos` cambió (comparación por referencia, sin red).
+**Limitación:** si se cierra sesión y se entra con otra cuenta en el mismo teléfono, los datos locales se unen con los de la nueva cuenta. Para separar cuentas hay que usar "Borrar mis datos" antes.

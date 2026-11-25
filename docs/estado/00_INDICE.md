@@ -6,7 +6,7 @@
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
 - **Fase 2 · Diseño: terminada** (25-11-2026, con visto bueno del usuario). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
-- **Fase 3 · Implementación: programada** para el 25-11-2026 a las 03:05 (tarea "Racha Salud v2 · F3").
+- **Fase 3 · Implementación: en curso** (25-11-2026). 3a y 3b terminadas. Detalle en `F3_implementacion.md`.
 - Plazo de entrega: **27-11-2026, 23:59**.
 
 ## Archivos clave
@@ -28,13 +28,14 @@
 
 ## Bloqueos
 - Ninguno para la F1 y la F2.
-- La F3b (Firebase) y la F4 (APK) esperan la aprobación del usuario.
+- La F4 (APK) espera al usuario. Las reglas de Firestore están escritas y probadas, sin desplegar.
 
 ## Cuentas (25-11-2026)
 - EAS: proyecto vinculado (`owner: pyotrs-team`, `extra.eas.projectId` en `app.json`).
 - Firebase: proyecto `racha-salud-v2`, app web registrada (config en `src/services/firebaseConfig.ts`), Auth con correo, Firestore en `southamerica-west1` en modo producción (según el usuario; mirar la ubicación en la consola al empezar la F3b). Analytics: desvincular.
 
 ## Pendientes del usuario
+- **Desplegar las reglas de Firestore** (la base está en modo producción: hasta desplegar, la app no puede sincronizar). En `racha-salud-v2`: `npx firebase-tools@13.35.1 login` y luego `npx firebase-tools@13.35.1 deploy --only firestore:rules --project racha-salud-v2`. Pruebas locales: `npm run test:reglas` (7/7).
 - Rúbrica oficial: recibida (`PAUTA_OFICIAL.md`). Faltan los integrantes con nombre completo y RUT (portada, correo y firma de la declaración de IA).
 
 ## Uso de la ventana (5 h)
@@ -43,3 +44,4 @@
 | 25-11-2026 | F0 cierre | 53 % | 47 % | ventana compartida con la v1; reinicia a las 03:00 (hora de Chile) |
 | 25-11-2026 | F1 cierre | 77 % | 51 % | inicio no medido; reinicia en 33 min |
 | 25-11-2026 | F2 cierre | 89 % | 52 % | regla cambiada por el usuario: seguir hasta el 100 %; reinicia en 14 min |
+| 25-11-2026 | F3 inicio | 3 % | 53 % | ventana nueva; reinicia a las 08:00 |

@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Racha Salud v2 · reglas de Firestore (sección 4.1 del prompt).
+// - Cada persona lee, escribe y borra solo su documento `usuarios/{su uid}`.
+// - Nada es público: todo lo demás queda cerrado.
+// - Forma y tamaño acotados: solo las claves del modelo v3, version 3, y listas con un máximo.
+//   Firestore no deja medir los bytes de un documento en las reglas; su límite duro es 1 MiB.
+//   Con 100 hábitos y 2 años de marcas cada uno el documento sigue bajo ese límite.
+// - La clave de configuración del cliente no es secreta: la seguridad son estas reglas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function documentoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['version', 'perfil', 'habitos', 'marcas', 'compras', 'mascota', 'tema', 'eliminados', 'actualizado'])
+        && d.keys().hasAll(['version', 'habitos', 'marcas', 'actualizado'])
+        && d.version == 3
+        && d.habitos is list && d.habitos.size() <= 100
+        && d.marcas is map && d.marcas.size() <= 100
+        && (!('compras' in d) || (d.compras is list && d.compras.size() <= 20))
+        && (!('eliminados' in d) || (d.eliminados is map && d.eliminados.size() <= 500))
+        && (!('tema' in d) || (d.tema is string && d.tema.size() <= 20))
+        && (!('perfil' in d) || d.perfil == null || perfilValido(d.perfil))
+        && d.actualizado is number;
+    }
+
+    // Minimización (Ley 21.719): el perfil no acepta campos extra (ni peso, ni edad, ni ubicación).
+    function perfilValido(p) {
+      return p is map
+        && p.keys().hasOnly(['nombre', 'condiciones', 'metaSemanal', 'consentimientoSalud', 'subirCondicion', 'creado'])
+        && (!('nombre' in p) || (p.nombre is string && p.nombre.size() <= 40))
+        && (!('condiciones' in p) || (p.condiciones is list && p.condiciones.size() <= 9));
+    }
+
+    match /usuarios/{uid} {
+      allow get: if esDueno(uid);
+      allow list: if false;
+      allow create, update: if esDueno(uid) && documentoValido();
+      allow delete: if esDueno(uid);
+    }
+
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
