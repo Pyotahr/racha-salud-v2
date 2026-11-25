@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Racha Salud v2 · Informe U3</title>
+<!--
+  Fuente del informe (borrador F5). El PDF se genera con:  python docs/entrega/generar_pdf.py
+  · La marca CUERPO separa portada e índice (sin número) del resto (numerado desde la introducción).
+  · Los títulos del índice llevan data-indice: el script escribe su página. El texto debe ser idéntico al título.
+  · Los bloques pre con data-archivo (al inicio de línea) van tal cual; el script escapa el código.
+  · Todo lo marcado con class="pendiente" falta: lo completa el equipo. No se inventan datos.
+  · Formato de la pauta: una sola tipografía (Arial) de 11 pt, interlineado 1,15, texto justificado.
+-->
+<style>
+  @page { size: A4; margin: 25mm 25mm 22mm 25mm;
+    @bottom-center { content: counter(page); font: 11pt Arial, sans-serif; color: #000; } }
+  @page sin { @bottom-center { content: none; } }
+  .previo { page: sin; }
+  :root { --tinta: #111; --suave: #444; --linea: #b9bcc3; --brasa: #b4410c; --fondo: #f3f4f6; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  * { font-family: Arial, sans-serif; font-size: 11pt; }
+  body { line-height: 1.15; color: var(--tinta); background: #fff; margin: 0; }
+  h1, h2, h3 { line-height: 1.15; break-after: avoid; }
+  h1 { font-size: 16pt; margin: 0 0 10pt; padding-bottom: 3pt; border-bottom: 1.5pt solid var(--brasa); }
+  h2 { font-size: 13pt; margin: 12pt 0 5pt; }
+  h3 { font-size: 11pt; margin: 8pt 0 3pt; }
+  .salto { break-before: page; }
+  p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; } li { margin-bottom: 2pt; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; margin: 3pt 0 8pt; break-inside: avoid; }
+  th, td { border: 0.75pt solid var(--linea); padding: 2.5pt 4pt; vertical-align: top; text-align: left; line-height: 1.15; }
+  th { background: var(--fondo); font-weight: bold; }
+  td.num { text-align: right; white-space: nowrap; }
+  table.partible { break-inside: auto; } table.partible tr { break-inside: avoid; }
+  .titulo-tabla, figcaption { font-weight: bold; margin: 8pt 0 2pt; text-align: left; break-after: avoid; }
+  .fuente-tabla { color: var(--suave); margin: -5pt 0 8pt; text-align: left; }
+  code { background: var(--fondo); padding: 0 2pt; }
+  figure { margin: 6pt 0 8pt; break-inside: avoid; }
+  figure.codigo pre { background: var(--fondo); border-left: 2.5pt solid var(--brasa); padding: 4pt 6pt; margin: 0;
+    white-space: pre-wrap; line-height: 1.15; tab-size: 2; }
+  .pendiente { background: #fff1a8; outline: 0.75pt dashed #9a7b00; padding: 0 2pt; font-weight: bold; }
+  div.pendiente { display: block; padding: 8pt; margin: 4pt 0; text-align: center; }
+  .capas { display: flex; gap: 4pt; align-items: stretch; }
+  .capas div { flex: 1; border: 0.75pt solid var(--linea); border-top: 2.5pt solid var(--brasa); padding: 3pt 5pt; }
+  .capas .flecha { flex: 0 0 auto; border: 0; align-self: center; padding: 0; }
+  .bib p { padding-left: 1.27cm; text-indent: -1.27cm; text-align: left; word-break: break-word; }
+  a { color: inherit; }
+
+  /* Portada */
+  .portada { height: 238mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .portada .titulo { font-size: 24pt; font-weight: bold; line-height: 1.15; margin: 0 0 6pt; text-align: left; }
+  .portada .sub { font-size: 13pt; color: var(--suave); text-align: left; }
+  .portada .raya { width: 50mm; height: 3pt; background: var(--brasa); margin: 12pt 0; }
+  .portada table td { border: 0; padding: 2pt 10pt 2pt 0; }
+  .portada .enlaces td { border: 0.75pt solid var(--linea); padding: 4pt 6pt; }
+  .portada .enlaces .url { word-break: break-all; }
+
+  /* Índice */
+  ol.indice { list-style: none; padding: 0; }
+  ol.indice li { display: flex; justify-content: space-between; gap: 8pt; border-bottom: 0.5pt dotted var(--linea); margin: 0 0 4pt; }
+  ol.indice li.n2 { padding-left: 14pt; }
+  ol.indice .pag { flex: 0 0 auto; }
+</style>
+</head>
+<body>
+<div class="previo">
+
+<!-- ───────────── Portada ───────────── -->
+<div class="portada">
+  <div>Universidad Tecnológica Metropolitana · Desarrollo de Aplicaciones Móviles y Web <span class="pendiente">[PENDIENTE: sigla de la asignatura]</span></div>
+  <div>
+    <p class="titulo">Racha Salud v2</p>
+    <div class="sub">Diario de hábitos de salud con rachas, evidencia por hábito y respaldo en la nube (tema T08)</div>
+    <div class="raya"></div>
+    <table>
+      <tr><td>Evaluación</td><td><b>Unidad 3 · JavaScript, asincronía, React Native y despliegue</b></td></tr>
+      <tr><td>Integrantes</td><td><span class="pendiente">[PENDIENTE: nombre completo y RUT de cada integrante]</span></td></tr>
+      <tr><td>Profesor</td><td>Carlos Muñoz S.</td></tr>
+      <tr><td>Fecha</td><td>26 de noviembre de 2026</td></tr>
+    </table>
+  </div>
+  <table class="enlaces">
+    <tr><td><b>Video</b></td><td><span class="pendiente">[PENDIENTE: enlace al video (YouTube no listado o Drive), probado en incógnito]</span></td></tr>
+    <tr><td><b>Presentación</b></td><td><span class="pendiente">[PENDIENTE: enlace a las diapositivas]</span></td></tr>
+    <tr><td><b>Repositorio</b></td><td><span class="pendiente">[PENDIENTE: enlace al repositorio público, cuando se apruebe crearlo]</span></td></tr>
+    <tr><td><b>APK</b></td><td class="url">https://expo.dev/artifacts/eas/TgOQJK5gnEHGF5S9bwihpDy5R-3bAy4xPv064Sc84Qk.apk<br>(compilación <code>preview</code> 62ecf231, Android 64 y 32 bits; disponible hasta el 09-12-2026)</td></tr>
+    <tr><td><b>Cuenta de prueba</b></td><td><span class="pendiente">[PENDIENTE: correo y contraseña de la cuenta de prueba del profesor]</span></td></tr>
+  </table>
+</div>
+
+<!-- ───────────── Índice ───────────── -->
+<section class="salto">
+<h1>Índice</h1>
+<ol class="indice">
+  <li class="n1" data-indice>1. Introducción</li>
+  <li class="n1" data-indice>2. Desarrollo</li>
+  <li class="n2" data-indice>2.1 Qué hace la app y cómo está armada</li>
+  <li class="n2" data-indice>2.2 Requisitos del T08</li>
+  <li class="n2" data-indice>2.3 Estado derivado: puntos y rachas</li>
+  <li class="n2" data-indice>2.4 Persistencia local y asincronía</li>
+  <li class="n2" data-indice>2.5 Grilla del mes con map y keys</li>
+  <li class="n2" data-indice>2.6 Decisión argumentada: primero el teléfono</li>
+  <li class="n2" data-indice>2.7 Medición propia</li>
+  <li class="n2" data-indice>2.8 Evidencia en el teléfono físico</li>
+  <li class="n2" data-indice>2.9 Limitaciones reconocidas</li>
+  <li class="n1" data-indice>3. Conclusión</li>
+  <li class="n1" data-indice>4. Declaración de uso de IA generativa</li>
+  <li class="n1" data-indice>5. Bibliografía</li>
+  <li class="n1" data-indice>Anexo A. Decisiones de diseño</li>
+  <li class="n1" data-indice>Anexo B. Medición completa</li>
+  <li class="n1" data-indice>Anexo C. Catálogo de hábitos y fuentes</li>
+  <li class="n1" data-indice>Anexo D. Privacidad y seguridad</li>
+</ol>
+<p><b>Tablas:</b> 1. Requisitos del T08 · 2. Alternativas de guardado · 3. Medición de la lógica del toque · 4. Resultados en el teléfono · 5. Declaración de uso de IA · A1. Decisiones · B1 a B4. Mediciones · C1. Hábitos por condición.<br>
+<b>Figuras:</b> 1. Capas de la app · 2. Capturas del teléfono. <b>Código:</b> 1. Puntos derivados · 2. Sincronización con limpieza · 3. Grilla con <code>map</code>.</p>
+</section>
+</div>
+<!-- CUERPO -->
+
+<!-- ───────────── 1. Introducción ───────────── -->
+<section>
+<h1>1. Introducción</h1>
+<p>Sostener un hábito de salud cuesta más que empezarlo. Una persona con diabetes, hipertensión o EPOC recibe indicaciones de su equipo de salud, pero en la semana se le olvidan, no ve su avance y abandona. Las apps de hábitos intentan ayudar con registros diarios, rachas y premios, aunque la evidencia sobre los premios es mixta: una revisión de 14 años de tecnologías de autoseguimiento concluye que puntos e insignias deben usarse con cautela (Yfantidou et al., 2021, p. 16), y un estudio exploratorio con 50 personas encontró que el 25 % del grupo con elementos de juego mantenía el hábito a las 4 semanas, frente a cerca del 10 % del otro grupo (Iurchenko, 2017, p. 3).</p>
+<p>El tema T08 pide un diario de hábitos con definición de hábitos, marcado diario, calendario del mes y racha actual y máxima. Racha Salud v2 responde a ese pedido con tres agregados propios: recomienda hábitos según la condición de salud, cada uno con el estudio que lo respalda; guarda primero en el teléfono y respalda en la nube (Firebase); y suma una capa lúdica sin castigo (puntos, temas y mascotas). La app está hecha con Expo SDK 58, React Native 0.88 y TypeScript estricto, y se entrega como un APK para Android.</p>
+<p>Este informe explica <b>por qué</b> se construyó así y <b>con qué evidencia</b>; el video muestra el recorrido. El desarrollo cubre lo que pide la pauta: el cálculo derivado del estado, la persistencia local, la grilla con <code>map</code> y keys, una decisión argumentada, una medición propia, la prueba en un teléfono físico y las limitaciones. El detalle (todas las decisiones, la medición completa, el catálogo y la privacidad) va en los anexos.</p>
+</section>
+
+<!-- ───────────── 2. Desarrollo ───────────── -->
+<section class="salto">
+<h1>2. Desarrollo</h1>
+
+<h2>2.1 Qué hace la app y cómo está armada</h2>
+<p>La app tiene cuatro pestañas: <b>Hoy</b> (marcar los hábitos del día, racha, puntos y podómetro), <b>Calendario</b> (grilla del mes y lista del día elegido), <b>Tienda</b> (temas y mascotas que se compran con puntos) y <b>Perfil</b> (cuenta, consentimiento, meta y la pantalla "Datos y medición"). Son cuatro y no más para bajar la carga cognitiva, algo que pidieron las personas mayores en el estudio de Vazquez Galvez et al. (2026, p. 7). Un onboarding de 6 pasos muestra el aviso "No reemplaza la indicación de tu equipo de salud", pide el consentimiento y arma el plan inicial. El código sigue tres capas (Figura 1): las pantallas no conocen AsyncStorage ni Firebase; solo llaman a hooks. Una búsqueda en el código lo comprueba: <code>grep</code> de <code>firebase</code> o <code>AsyncStorage</code> en <code>src/app</code> y <code>src/components</code> no devuelve nada.</p>
+<figure>
+  <figcaption>Figura 1. Capas de la app y camino de un dato</figcaption>
+  <div class="capas">
+    <div><b>Pantallas</b> <code>src/app</code>, <code>src/components</code>. Dibujan y llaman a los hooks.</div><div class="flecha">→</div>
+    <div><b>Hooks</b> <code>useHabitos</code>, <code>useCuenta</code>. Estado, derivados con <code>useMemo</code> y efectos con limpieza.</div><div class="flecha">→</div>
+    <div><b>Servicios</b> <code>almacen.ts</code> (AsyncStorage), <code>nube.ts</code> (Auth y Firestore), notificaciones y podómetro.</div><div class="flecha">→</div>
+    <div><b>Lógica pura</b> <code>src/utils</code>: rachas, puntos, lista del día, migración y unión. Sin React, con pruebas.</div>
+  </div>
+</figure>
+
+<h2>2.2 Requisitos del T08</h2>
+<p>La Tabla 1 resume cómo se cumple cada requisito del tema y dónde se puede revisar. Los hábitos recomendados salen de un catálogo de 29 hábitos y 5 temas para "conversar con tu equipo de salud", repartidos en 9 condiciones (Anexo C). Cada ficha tiene 4 apartados: cómo se logra, dato del estudio, precaución y nota de seguridad. Los pasos de "cómo se logra" citan la página del PDF; por ejemplo, para la actividad física se usa la guía de la OMS: algo de actividad es mejor que nada, y se parte con poco para subir de a poco (World Health Organization, 2020, p. 13).</p>
+<p class="titulo-tabla">Tabla 1. Requisitos del T08 y cómo se cumplen</p>
+<table>
+  <tr><th style="width:22%">Requisito</th><th>Cómo se cumple</th><th style="width:27%">Dónde</th></tr>
+  <tr><td>Definir hábitos</td><td>Elegir del catálogo según la condición o crear uno propio; meta semanal flexible (1 a 7 días).</td><td><code>src/data/catalogo.ts</code>, onboarding</td></tr>
+  <tr><td>Marcado diario</td><td>Un toque en Hoy marca o desmarca; la racha y los puntos cambian al instante.</td><td><code>useHabitos.alternar</code></td></tr>
+  <tr><td>Calendario del mes</td><td>Grilla de 42 celdas con punto lleno o contorno; al tocar un día, lista ✓, ✗ o vacío.</td><td><code>GrillaMes.tsx</code>, <code>listaDia.ts</code></td></tr>
+  <tr><td>Racha actual y máxima</td><td>Calculadas desde las marcas ordenadas con búsqueda binaria (O(log n) por toque).</td><td><code>src/utils/rachas.ts</code></td></tr>
+  <tr><td>Pruebas</td><td>81 pruebas automáticas (incluida la de rendimiento) y 7 de las reglas de Firestore en el emulador.</td><td><code>npm test</code>, <code>npm run test:reglas</code></td></tr>
+</table>
+
+<h2>2.3 Estado derivado: puntos y rachas</h2>
+<p>Lo único que se guarda de cada hábito es la lista de días marcados (texto <code>AAAA-MM-DD</code>, ordenada y sin repetir). Todo lo demás se <b>deriva</b>: la racha actual, la máxima, la lista del día y los puntos. El Código 1 muestra los puntos: 10 por día marcado y 30 por semana que cumplió la meta, menos lo gastado en la tienda, con piso en 0. Como no existe un campo "puntos", no hay dos fuentes que se puedan contradecir: desmarcar resta solo, y dos teléfonos que unen sus marcas llegan al mismo saldo. En la pantalla, el valor se calcula con <code>useMemo</code> y solo cambia cuando cambian las marcas o las compras.</p>
+<pre data-archivo="Código 1. Puntos derivados de las marcas y las compras (src/utils/puntos.ts)">
+export function puntos(datos: DatosHabitos): number {
+  return Math.max(0, puntosGanados(datos) - gastado(datos));
+}
+// Semana desde un lunes, con aritmética entera (el 01-01-1970 fue jueves):
+const s = Math.floor((numeroDia(d) + 3) / 7);
+</pre>
+<p>Derivar tiene un costo: recalcular todo en cada toque. Por eso las semanas cumplidas se guardan en una caché por arreglo (<code>WeakMap</code>): como los arreglos de marcas son inmutables, al tocar un día solo el hábito tocado recalcula, y solo mira la semana de ese día. El efecto se midió (sección 2.7).</p>
+
+<h2>2.4 Persistencia local y asincronía</h2>
+<p>Los datos viven en AsyncStorage bajo la clave <code>racha:datos:v3</code>. La versión va en la clave: al abrir, si solo existe una clave vieja (v1 o v2), la función <code>migrar</code> valida campo por campo y convierte al formato nuevo; si el contenido está dañado, la app avisa en vez de pisarlo. El guardado se agrupa (400 ms) y se fuerza al pasar a segundo plano, para no escribir en cada toque. El documento que baja de la nube pasa por la misma validación.</p>
+<p>La sincronización con Firestore es asíncrona y se agrupa: al abrir, al pasar a segundo plano y a lo más cada 60 s si hubo cambios. El Código 2 muestra el efecto que lo programa: el intervalo y la escucha de <code>AppState</code> se limpian en el <code>return</code>, así no quedan temporizadores vivos al cerrar sesión. Toda promesa tiene <code>catch</code> y deja un estado visible ("error" o "pendiente"); los mensajes de Firebase se traducen al español.</p>
+<pre data-archivo="Código 2. Sincronización agrupada con limpieza (src/hooks/useCuenta.tsx)">
+useEffect(() => {
+  if (!uid || !listo) return;
+  const intervalo = setInterval(() => { subir(uid).catch(() => setEstadoNube('error')); }, INTERVALO_SUBIDA);
+  const sub = AppState.addEventListener('change', e => {
+    if (e === 'background') subir(uid).catch(() => setEstadoNube('error'));
+    else if (e === 'active') sincronizar(uid).catch(() => setEstadoNube('error'));
+  });
+  return () => { clearInterval(intervalo); sub.remove(); };
+}, [uid, listo, subir, sincronizar]);
+</pre>
+
+<h2>2.5 Grilla del mes con map y keys</h2>
+<p>El mes se dibuja con <code>map</code> y no con <code>FlatList</code>: son a lo más 42 celdas, siempre visibles, así que virtualizar no ahorra nada y sí agrega trabajo. Cada celda usa como key su fecha <code>AAAA-MM-DD</code> (Código 3). Con el índice como key, al cambiar de mes React creería que la celda 5 es "la misma" y reutilizaría su estado; con la fecha, cada día es único y estable. Las celdas vacías del inicio usan su posición, porque no tienen fecha. Las listas que sí crecen (Explorar) usan <code>FlatList</code> con <code>keyExtractor</code>, y las celdas y filas van con <code>React.memo</code>.</p>
+<pre data-archivo="Código 3. Celdas del mes con la fecha como key (src/components/GrillaMes.tsx, extracto)">
+{semana.map((dia, i) => {
+  if (!dia) return <View key={`vacia-${i}`} style={s.celda} />;
+  return <Pressable key={dia} accessibilityRole="button" … />;
+})}
+</pre>
+
+<h2>2.6 Decisión argumentada: primero el teléfono</h2>
+<p>La decisión de fondo fue cómo guardar las marcas si la persona usa más de un teléfono o pierde la red. Se compararon tres caminos (Tabla 2). Se eligió guardar primero en el teléfono y unir con la nube por conjuntos: una marca nunca se pierde, la app funciona en modo avión y la red se usa solo al sincronizar, lo que también cuida la batería y el calor. La unión de dos listas ordenadas toma O(n + m), y para los hábitos borrados se guarda una "lápida" con la fecha, para que no vuelvan desde el otro teléfono.</p>
+<p class="titulo-tabla">Tabla 2. Alternativas para guardar las marcas</p>
+<table>
+  <tr><th style="width:24%">Alternativa</th><th>A favor</th><th>En contra</th></tr>
+  <tr><td>Solo en la nube</td><td>Una sola copia, sin conflictos.</td><td>Necesita red en cada toque; sin red no se puede marcar; más radio encendida.</td></tr>
+  <tr><td>Gana la última escritura del documento completo</td><td>Simple de programar.</td><td>Si dos teléfonos marcan días distintos sin red, uno pierde sus marcas.</td></tr>
+  <tr><td><b>Teléfono primero y unión de marcas (elegida)</b></td><td>Funciona sin red; nunca se pierde un día marcado; red agrupada.</td><td>Un desmarcado no viaja al otro teléfono (sección 2.9).</td></tr>
+</table>
+
+<h2>2.7 Medición propia</h2>
+<p>La meta interna es que la lógica de cada toque tome menos de 1 ms. Con 2.448 marcas de prueba (unos 2 años), el toque completo (rachas de 5 hábitos, puntos, lista del día y conteos del mes) se midió en Node sin JIT, que se acerca al motor Hermes del teléfono. La primera versión pasaba la meta (Tabla 3): los puntos recorrían todas las marcas. Con la caché por semana del día tocado, la mediana bajó a 316 µs. La misma medición queda en la app ("Datos y medición") para repetirla en el teléfono (Tabla 4).</p>
+<p class="titulo-tabla">Tabla 3. Lógica del toque con 2.448 marcas (Node sin JIT, 25-11-2026)</p>
+<table>
+  <tr><th>Versión</th><th>Mediana</th><th>p95</th><th>¿Cumple &lt; 1 ms?</th></tr>
+  <tr><td>Antes: puntos recalculados con todas las marcas</td><td class="num">1.056 µs</td><td class="num">1.484 µs</td><td>No</td></tr>
+  <tr><td>Después: caché por arreglo y semana tocada</td><td class="num">316 µs</td><td class="num">515 µs</td><td>Sí</td></tr>
+</table>
+
+<h2>2.8 Evidencia en el teléfono físico</h2>
+<p>El APK de producción pesa 48,9 MB (meta interna: menos de 60 MB), con bibliotecas solo para ARM de 64 y 32 bits y reducción de código con R8. La Tabla 4 reúne lo medido en el teléfono <span class="pendiente">[PENDIENTE: marca, modelo y versión de Android]</span> con el procedimiento del Anexo B, y la Figura 2 muestra el recorrido.</p>
+<p class="titulo-tabla">Tabla 4. Resultados en el teléfono físico</p>
+<table>
+  <tr><th>Medida</th><th>Meta</th><th>Resultado</th></tr>
+  <tr><td>Arranque en frío (promedio de 10)</td><td>&lt; 2 s</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Lógica del toque, mediana y p95 de 50</td><td>&lt; 1 ms</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Lectura local al abrir (mediana de 10)</td><td>&lt; 16,7 ms</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Subida a la nube (mediana de 10)</td><td>Agrupada</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>RAM (PSS al abrir, a los 5 min y tras 50 toques)</td><td>Estable</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Tamaño del APK / instalado</td><td>&lt; 100 MB</td><td>48,9 MB / <span class="pendiente">[PENDIENTE]</span></td></tr>
+</table>
+<figure>
+  <figcaption>Figura 2. Hoy, Calendario con la lista del día, ficha y "Datos y medición" en el teléfono</figcaption>
+  <div class="pendiente">[PENDIENTE: 4 capturas del teléfono (05_hoy, 07_lista_dia, 08_ficha, 12_medicion), en una fila]</div>
+</figure>
+
+<h2>2.9 Limitaciones reconocidas</h2>
+<ul>
+  <li><b>Desmarcados entre teléfonos.</b> La unión de conjuntos no sabe de desmarcados: si un día se desmarca en un teléfono y el otro lo tenía marcado, vuelve a aparecer. Se aceptó porque perder un día marcado pesa más que desmarcar dos veces.</li>
+  <li><b>Podómetro sin historial.</b> En Android, Expo no entrega los pasos del día anteriores a abrir Hoy; la app lo dice ("desde que abriste Hoy") y no marca sola.</li>
+  <li><b>Medición aproximada.</b> La Tabla 3 viene de Node sin JIT, no de Hermes; la cifra que vale es la del teléfono. Del APK hay una sola compilación, sin cifra "antes" de la reducción.</li>
+  <li><b>Evidencia en preprints.</b> Los 50 estudios del catálogo son preprints sin revisión de pares, y la app lo avisa en cada ficha.</li>
+</ul>
+</section>
+
+<!-- ───────────── 3. Conclusión ───────────── -->
+<section class="salto">
+<h1>3. Conclusión</h1>
+<p>Racha Salud v2 cumple el T08 y lo lleva al caso de la salud: define hábitos con evidencia, marca cada día, dibuja el mes y calcula la racha actual y la máxima, todo derivado de una sola lista de días por hábito. El primer hallazgo propio fue que derivar no es gratis: medido, el toque pasaba 1 ms y solo bajó a 316 µs cuando la caché aprovechó que los arreglos son inmutables. El segundo fue que el resumen automático de los estudios no basta: al leer los PDF aparecieron cifras atribuidas al hábito equivocado, que se corrigieron o se quitaron (sección 4). El tercero, que la decisión de guardar primero en el teléfono resolvió a la vez el modo sin red, el conflicto entre teléfonos y el uso de batería, a cambio de una limitación que se declara.</p>
+<p><span class="pendiente">[PENDIENTE: una o dos frases con lo que mostraron las mediciones en el teléfono y qué harían en una versión siguiente, con sus palabras.]</span></p>
+</section>
+
+<!-- ───────────── 4. Declaración de IA ───────────── -->
+<section class="salto">
+<h1>4. Declaración de uso de IA generativa</h1>
+<p>Esta declaración sigue los seis campos de la pauta. Se usó IA generativa en la investigación, el código y la redacción; todo lo que entró a la app o a este informe se revisó con los métodos de la fila "Verificación".</p>
+<p class="titulo-tabla">Tabla 5. Declaración de uso de IA generativa</p>
+<table class="partible">
+  <tr><th style="width:19%">Campo</th><th>Detalle</th></tr>
+  <tr><td>Herramientas</td><td>
+    <b>Claude Opus 5.5</b> (Anthropic, modelo <code>claude-opus-5-5</code>) en Claude Code, app de escritorio para Windows <span class="pendiente">[PENDIENTE: versión de Claude Code]</span>.
+    <b>NotebookLM</b> (Google, versión web de noviembre de 2026; Google, 2026).
+    <b>alphaXiv</b> (buscador de preprints con resúmenes, versión web de noviembre de 2026; alphaXiv, 2026).</td></tr>
+  <tr><td>Para qué (por tarea)</td><td>
+    <b>Búsqueda de estudios:</b> alphaXiv, para elegir 50 preprints por título y resumen.
+    <b>Lectura:</b> NotebookLM, con 10 cuadernos de 5 PDF, para extraer hallazgos y cifras por condición.
+    <b>Verificación de cifras:</b> Claude Code, con subagentes que buscaron cada cifra en el texto de los PDF y anotaron la página.
+    <b>Código:</b> Claude Code, para la estructura, la lógica, las pruebas, las reglas de Firestore, la optimización medida y la revisión de código.
+    <b>Redacción:</b> Claude Code, para el borrador de este informe, el README, los guiones y las diapositivas. <span class="pendiente">[PENDIENTE: qué partes escribieron o reescribieron ustedes.]</span></td></tr>
+  <tr><td>Qué NO se usó</td><td>No se usó IA para inventar cifras médicas: toda cifra tiene página en un PDF o en la guía de la OMS. No se usaron generadores de imágenes: las mascotas son formas SVG simples. La app no usa IA ni envía datos a servicios de IA. Las mediciones en el teléfono y la voz del video son del equipo. <span class="pendiente">[PENDIENTE: confirmar o agregar.]</span></td></tr>
+  <tr><td>Verificación</td><td>81 pruebas automáticas, <code>tsc</code> estricto y <code>expo lint</code> en verde; 7 pruebas de las reglas de Firestore en el emulador; consulta de la documentación versionada de Expo SDK 58 y Firebase; contraste de cada cifra con el texto del PDF y su página (<code>docs/estado/VERIFICAR.md</code>); medición propia (sección 2.7). <span class="pendiente">[PENDIENTE: revisión de ustedes de las filas ☐ de VERIFICAR.md y prueba en el teléfono.]</span></td></tr>
+  <tr><td>Modificaciones (casos)</td><td>
+    1) NotebookLM asignó a "anotar comidas y bolos" una cifra que era de seguir dosis sugeridas por un algoritmo en simulación (Khamesian et al., 2026, pp. 12-13): pasó a "conversar con tu equipo".
+    2) La "proteína" en EPOC tenía un OR de 17,9 que en realidad era de masa muscular (Borges et al., 2026, p. 9): se cambió el hábito.
+    3) "Correr 15 min al día" no estaba en el estudio, que usó 2 sesiones supervisadas de 45 min por semana (Gaviria Lopez et al., 2026, p. 4): meta corregida.
+    4) La relajación guiada pedía 2 días por semana, pero el estudio hizo 2 sesiones en 4 semanas (Ghergan et al., 2026, p. 7): bajó a 1, con el visto bueno del equipo.
+    5) "El miedo a perder la racha" no aparece en los estudios (Iurchenko, 2017; Yfantidou et al., 2021): quedó como decisión de diseño, no como evidencia.
+    6) En el código, la primera versión de los puntos pasaba 1 ms por toque y se reescribió con caché (sección 2.7); la revisión de código encontró 10 fallas, todas corregidas; y se desactivó el React Compiler para escribir y explicar la memoización a mano.
+    7) Contra la evidencia que mostró Claude (Fang et al., 2026, p. 23), el equipo decidió mostrar ✗ en los días no hechos; se dejó gris apagada y sin textos de pérdida.</td></tr>
+  <tr><td>Firma</td><td>Declaramos que lo anterior es verdadero y que podemos explicar cada parte del trabajo.<br><br>
+    <span class="pendiente">[PENDIENTE: nombre completo, RUT y firma de cada integrante]</span></td></tr>
+</table>
+</section>
+
+<!-- ───────────── 5. Bibliografía ───────────── -->
+<section class="salto bib">
+<h1>5. Bibliografía</h1>
+<p style="text-indent:0;padding-left:0">Los estudios citados son preprints de arXiv y medRxiv, sin revisión de pares. Las 50 fuentes del catálogo están en el Anexo C.</p>
+<!-- BIBLIOGRAFIA -->
+</section>
+
+<!-- ───────────── Anexos ───────────── -->
+<section class="salto">
+<h1>Anexo A. Decisiones de diseño</h1>
+<p>Resumen de <code>docs/estado/DECISIONES.md</code> (registro completo en el repositorio, con motivo y costo de cada decisión).</p>
+<p class="titulo-tabla">Tabla A1. Decisiones principales</p>
+<table>
+  <tr><th style="width:30%">Decisión</th><th>Motivo</th><th style="width:26%">Costo</th></tr>
+  <tr><td>TypeScript + React Native (Expo SDK 58, Hermes)</td><td>La unidad pide React Native; Hermes precompila a bytecode; el lenguaje no es lo que calienta el teléfono, sino pantalla, radio y CPU sostenida.</td><td>El paquete de JavaScript suma tamaño.</td></tr>
+  <tr><td>Fechas como texto local <code>AAAA-MM-DD</code> a mediodía</td><td><code>toISOString()</code> usa UTC y movería marcas al día siguiente en Chile; el texto se ordena solo.</td><td>Ninguno relevante.</td></tr>
+  <tr><td>Rachas con búsqueda binaria y caché</td><td>La versión base tardaba 4,9 ms por toque (Node con JIT); bajó a 12 µs.</td><td>Depende de que las marcas estén ordenadas y sin repetir.</td></tr>
+  <tr><td>Catálogo embebido en el código</td><td>Offline, sin espera ni radio; versionado y con pruebas.</td><td>Cambiarlo exige una versión nueva.</td></tr>
+  <tr><td>Lo clínico como "conversar"</td><td>Insulina, déficit calórico y proteína dependen de una indicación profesional.</td><td>Menos hábitos marcables.</td></tr>
+  <tr><td>Fondo negro real <code>#000000</code></td><td>En OLED apaga píxeles: menos batería y calor.</td><td>En LCD no ahorra.</td></tr>
+  <tr><td>Sin React Compiler</td><td>La memoización se escribe y se explica a mano.</td><td>Más código.</td></tr>
+  <tr><td>Firebase Spark en <code>southamerica-west1</code></td><td>Gratis, sin medio de pago; región en Santiago; sin Analytics.</td><td>Límites diarios de lecturas y escrituras.</td></tr>
+  <tr><td>Recordatorios diarios inexactos</td><td>Un aviso amable no necesita alarma exacta, que pide un permiso especial.</td><td>Pueden llegar unos minutos tarde.</td></tr>
+  <tr><td>✗ gris apagada en días pasados</td><td>Decisión del equipo; la evidencia sugiere mostrar éxitos (Fang et al., 2026, p. 23), así que la ✗ tiene menos de la mitad del contraste del ✓ y nunca resta puntos.</td><td>Puede pesar a quien tuvo una mala semana.</td></tr>
+  <tr><td>Temas y mascotas con puntos</td><td>Una meta alcanzable sin volverse el centro (Yfantidou et al., 2021, p. 16); la confianza de la mascota nunca baja.</td><td>Ninguno relevante.</td></tr>
+</table>
+</section>
+
+<section class="salto">
+<h1>Anexo B. Medición completa</h1>
+<p>Procedimiento de <code>docs/entrega/guion_mediciones.md</code>: APK de producción, cargador desconectado, brillo fijo y sin otras apps abiertas. Equipo: <span class="pendiente">[PENDIENTE: marca, modelo, Android, Hz y RAM]</span>.</p>
+<p class="titulo-tabla">Tabla B1. Arranque en frío (<code>adb shell am start -W</code>, campo TotalTime, ms)</p>
+<table>
+  <tr><th>Vuelta</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>Promedio</th></tr>
+  <tr><td>ms</td><td colspan="11"><span class="pendiente">[PENDIENTE]</span></td></tr>
+</table>
+<p class="titulo-tabla">Tabla B2. Lógica del toque y lectura local (pantalla "Datos y medición")</p>
+<table>
+  <tr><th>Medida</th><th>Teléfono</th><th>Node sin JIT (PC)</th><th>Node con JIT (PC)</th></tr>
+  <tr><td>Toque, mediana (50 toques, unas 2.450 marcas)</td><td><span class="pendiente">[PENDIENTE]</span></td><td class="num">316 µs</td><td class="num">70 µs</td></tr>
+  <tr><td>Toque, p95</td><td><span class="pendiente">[PENDIENTE]</span></td><td class="num">515 µs</td><td class="num">102 µs</td></tr>
+  <tr><td>Unir con la nube 2 años de datos (mediana)</td><td>—</td><td class="num">~1 ms</td><td>—</td></tr>
+  <tr><td>Lectura local al abrir (mediana de 10)</td><td><span class="pendiente">[PENDIENTE]</span></td><td>—</td><td>—</td></tr>
+</table>
+<p class="titulo-tabla">Tabla B3. RAM (<code>dumpsys meminfo cl.utem.rachasalud</code>, TOTAL PSS en KB)</p>
+<table>
+  <tr><th>Al abrir</th><th>A los 5 min</th><th>Tras 50 toques</th></tr>
+  <tr><td><span class="pendiente">[PENDIENTE]</span></td><td><span class="pendiente">[PENDIENTE]</span></td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+</table>
+<p class="titulo-tabla">Tabla B4. Tamaño, fluidez, sincronización y batería</p>
+<table>
+  <tr><th>Medida</th><th>Resultado</th></tr>
+  <tr><td>APK (PC)</td><td>48,9 MB (46,6 MiB): ARM 64 bits 22 MB, ARM 32 bits 15 MB, resto 9 MB; sin x86</td></tr>
+  <tr><td>Paquete de JavaScript (Hermes)</td><td>4,7 MB</td></tr>
+  <tr><td>Instalado (Ajustes → Apps)</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Fluidez (barras HWUI al cambiar de mes y desplazar)</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Subida a la nube (mediana de 10; Wi-Fi o 4G)</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Batería en 10 min con Hoy abierta y calor al tacto</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
+</table>
+</section>
+
+<section class="salto">
+<h1>Anexo C. Catálogo de hábitos y fuentes</h1>
+<p>El catálogo (<code>src/data/catalogo.ts</code>) tiene 34 entradas: 29 hábitos marcables y 5 temas para conversar con el equipo de salud. Las cifras se contrastaron con el texto de cada PDF, con página (<code>docs/estado/VERIFICAR.md</code>). Tres hábitos sin respaldo pasaron a "conversar", por eso la diabetes tipo 1 tiene menos hábitos propios: se prefirió no forzar hábitos sin evidencia.</p>
+<p class="titulo-tabla">Tabla C1. Entradas del catálogo por condición</p>
+<table>
+  <tr><th>Condición</th><th>Entradas</th><th>Condición</th><th>Entradas</th></tr>
+  <tr><td>Diabetes tipo 1</td><td class="num">4</td><td>Movilidad reducida</td><td class="num">3</td></tr>
+  <tr><td>Diabetes tipo 2</td><td class="num">5</td><td>Adultos mayores</td><td class="num">4</td></tr>
+  <tr><td>Hipertensión</td><td class="num">4</td><td>Obesidad</td><td class="num">4</td></tr>
+  <tr><td>EPOC</td><td class="num">4</td><td>Salud mental</td><td class="num">3</td></tr>
+  <tr><td>Generales (para todos)</td><td class="num">1</td><td>Generales y salud mental</td><td class="num">2</td></tr>
+</table>
+<h2>Fuentes de la investigación (APA 7)</h2>
+<p>Los 50 preprints de los cuadernos, la guía de la OMS y las dos herramientas de búsqueda, en orden alfabético.</p>
+<div class="bib">
+<!-- FUENTES_CATALOGO -->
+</div>
+</section>
+
+<section class="salto">
+<h1>Anexo D. Privacidad y seguridad</h1>
+<p>La app se diseñó según la Ley 21.719 de protección de datos personales:</p>
+<ul>
+  <li><b>Consentimiento explícito</b> en el onboarding, con la finalidad (recomendar hábitos) y el lugar de guardado (teléfono y Firebase, región Santiago). La condición de salud se puede dejar solo en el teléfono ("no subir mi condición").</li>
+  <li><b>Minimización:</b> se pide apodo, correo, condición y meta. No se pide peso, edad, sexo ni ubicación; el permiso de ubicación y la alarma exacta están bloqueados en <code>app.json</code>.</li>
+  <li><b>Borrar cuenta y datos:</b> reautentica, borra el documento de la nube, la cuenta, los datos del teléfono y los recordatorios.</li>
+  <li><b>Reglas de Firestore:</b> cada usuario solo lee y escribe <code>usuarios/{su uid}</code>; listar está cerrado; forma y tamaño acotados. Probadas con 7 casos en el emulador. <span class="pendiente">[PENDIENTE: confirmar que las reglas están desplegadas.]</span></li>
+  <li><b>Seguridad clínica:</b> "No reemplaza la indicación de tu equipo de salud" en el primer uso y en cada ficha; sin metas numéricas de insulina, déficit calórico ni proteína.</li>
+  <li><b>Red y sensores:</b> sin analítica; red solo para iniciar sesión y sincronizar; podómetro solo con Hoy abierta y en primer plano.</li>
+</ul>
+</section>
+</body>
+</html>

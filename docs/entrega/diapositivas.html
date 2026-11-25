@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racha Salud v2 · Diapositivas</title>
+<!--
+  Diapositivas del video (guion: docs/entrega/guion_video.md, bloques 1, 7, 8 y 10).
+  Abrir en Chrome, pantalla completa (F11) y avanzar con → o espacio; ← retrocede.
+  Para un PDF: Ctrl+P → Guardar como PDF, horizontal, sin márgenes (cada diapositiva es una página).
+  Lo marcado con class="pendiente" lo completa el equipo antes de grabar.
+-->
+<style>
+  :root { --fondo: #000; --tarjeta: #17181B; --texto: #F2F3F5; --suave: #A9ADB6; --brasa: #FFB547; --linea: #2A2C31; }
+  * { box-sizing: border-box; margin: 0; font-family: Arial, sans-serif; }
+  html, body { background: var(--fondo); color: var(--texto); height: 100%; }
+  .d { width: 100vw; height: 100vh; padding: 6vh 7vw; display: none; flex-direction: column; justify-content: center; gap: 4vh; }
+  .d.activa { display: flex; }
+  h1 { font-size: 7vh; line-height: 1.1; }
+  h2 { font-size: 5.5vh; color: var(--brasa); }
+  p, li, td, th, .flujo div, .tres div { font-size: 3.6vh; line-height: 1.3; }
+  .suave { color: var(--suave); }
+  ul { padding-left: 1.2em; display: grid; gap: 2vh; }
+  .raya { width: 14vw; height: 0.8vh; background: var(--brasa); }
+  .flujo { display: flex; align-items: stretch; gap: 2vw; }
+  .flujo div { flex: 1; background: var(--tarjeta); border: 1px solid var(--linea); border-top: 0.7vh solid var(--brasa); border-radius: 1.5vh; padding: 3vh 2vw; }
+  .flujo b { display: block; font-size: 4vh; margin-bottom: 1.5vh; }
+  .flujo .f { flex: 0 0 auto; background: none; border: 0; align-self: center; font-size: 6vh; color: var(--suave); padding: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--linea); padding: 1.6vh 1vw; text-align: left; }
+  th { color: var(--suave); font-weight: normal; }
+  td.n { text-align: right; font-weight: bold; }
+  .pendiente { background: #3b3000; color: #ffe27a; outline: 1px dashed #ffe27a; padding: 0 0.3em; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .tres div { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 1.5vh; padding: 3vh 2vw; }
+  .tres b { display: block; color: var(--brasa); font-size: 3.2vh; margin-bottom: 1.5vh; text-transform: uppercase; letter-spacing: .05em; }
+  .pie { position: fixed; right: 3vw; bottom: 3vh; font-size: 2.2vh; color: var(--suave); }
+  @media print {
+    @page { size: 297mm 167mm; margin: 0; }
+    .d { display: flex !important; width: 297mm; height: 167mm; break-after: page; }
+    .pie { display: none; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<section class="d activa">
+  <h1>Racha Salud v2</h1>
+  <div class="raya"></div>
+  <p>Hábitos de salud que se marcan cada día, con la racha y el estudio que respalda cada uno.</p>
+  <p class="suave">Unidad 3 · Desarrollo de Aplicaciones Móviles y Web · UTEM 2026</p>
+  <p class="suave"><span class="pendiente">[Nombres de los integrantes]</span></p>
+</section>
+
+<section class="d">
+  <h2>Primero el teléfono, después la nube</h2>
+  <div class="flujo">
+    <div><b>Toque</b>Marca el día. Racha y puntos se calculan al instante.</div><div class="f">→</div>
+    <div><b>Teléfono</b>Se guarda en el teléfono. Funciona sin red.</div><div class="f">→</div>
+    <div><b>Firebase</b>Sube junto: al abrir, al salir o cada 60 s.</div>
+  </div>
+  <p class="suave">Cada usuario solo ve su documento. Se puede borrar todo.</p>
+</section>
+
+<section class="d">
+  <h2>Lo que medimos en el teléfono</h2>
+  <p class="suave"><span class="pendiente">[Marca y modelo del teléfono]</span></p>
+  <table>
+    <tr><th>Medida</th><th>Meta</th><th style="text-align:right">Resultado</th></tr>
+    <tr><td>Lógica de un toque (mediana)</td><td>&lt; 1 ms</td><td class="n"><span class="pendiente">[__]</span></td></tr>
+    <tr><td>Arranque en frío</td><td>&lt; 2 s</td><td class="n"><span class="pendiente">[__]</span></td></tr>
+    <tr><td>RAM tras 50 toques</td><td>Estable</td><td class="n"><span class="pendiente">[__]</span></td></tr>
+    <tr><td>Tamaño del APK</td><td>&lt; 100 MB</td><td class="n">48,9 MB</td></tr>
+  </table>
+</section>
+
+<section class="d">
+  <h2>Para cerrar</h2>
+  <div class="tres">
+    <div><b>Una decisión</b>Guardar primero en el teléfono y unir las marcas.</div>
+    <div><b>Una limitación</b>Un día desmarcado no viaja al otro teléfono.</div>
+    <div><b>Qué sigue</b><span class="pendiente">[Lo que harían después]</span></div>
+  </div>
+</section>
+
+<div class="pie" id="pie"></div>
+<script>
+  const ds = [...document.querySelectorAll('.d')];
+  let i = 0;
+  const pie = document.getElementById('pie');
+  const ver = n => { ds[i].classList.remove('activa'); i = Math.max(0, Math.min(ds.length - 1, n)); ds[i].classList.add('activa'); pie.textContent = `${i + 1} / ${ds.length}`; };
+  addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) ver(i + 1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) ver(i - 1);
+  });
+  addEventListener('click', () => ver(i + 1));
+  ver(0);
+</script>
+</body>
+</html>
