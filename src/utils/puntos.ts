@@ -33,12 +33,25 @@ export function semanasCumplidas(ordenadas: readonly ClaveDia[], meta: number): 
 /** Suma de lo gastado en la tienda. */
 export const gastado = (datos: Pick<DatosHabitos, 'compras'>) => datos.compras.reduce((s, c) => s + c.costo, 0);
 
+/**
+ * Caché por referencia del arreglo de marcas (y la meta): los arreglos son inmutables, así que al tocar un día
+ * solo el hábito tocado recalcula sus semanas; los demás reutilizan su valor (igual que la racha máxima en rachas.ts).
+ */
+const cacheSemanas = new WeakMap<readonly ClaveDia[], { meta: number; semanas: number }>();
+function semanasCacheadas(ordenadas: readonly ClaveDia[], meta: number): number {
+  const c = cacheSemanas.get(ordenadas);
+  if (c && c.meta === meta) return c.semanas;
+  const semanas = semanasCumplidas(ordenadas, meta);
+  cacheSemanas.set(ordenadas, { meta, semanas });
+  return semanas;
+}
+
 /** Puntos ganados (sin restar compras). */
 export function puntosGanados(datos: DatosHabitos): number {
   let total = 0;
   for (const h of datos.habitos) {
     const marcas = datos.marcas[h.id] ?? [];
-    total += PUNTOS_MARCA * marcas.length + PUNTOS_SEMANA * semanasCumplidas(marcas, metaDe(h, datos));
+    total += PUNTOS_MARCA * marcas.length + PUNTOS_SEMANA * semanasCacheadas(marcas, metaDe(h, datos));
   }
   return total;
 }
@@ -47,7 +60,7 @@ export function puntosGanados(datos: DatosHabitos): number {
  * Puntos derivados, nunca guardados: 10 × marcas + 30 × semanas con la meta − compras.
  * Desmarcar resta lo que se había sumado; fallar un día no quita nada. Nunca baja de 0
  * (si alguien desmarca después de comprar, lo comprado no se pierde).
- * O(total de marcas): se calcula en un useMemo que solo corre cuando cambian los datos.
+ * Con la caché, un toque cuesta O(marcas del hábito tocado); el resto es O(hábitos). Va en un useMemo.
  */
 export function puntos(datos: DatosHabitos): number {
   return Math.max(0, puntosGanados(datos) - gastado(datos));

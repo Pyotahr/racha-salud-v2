@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp } from 'firebase/app';
+import { Platform } from 'react-native';
 import {
-  createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getReactNativePersistence, initializeAuth,
+  browserLocalPersistence, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getReactNativePersistence, initializeAuth,
   onAuthStateChanged, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut,
   type Auth,
 } from 'firebase/auth';
@@ -26,7 +27,9 @@ let db: Firestore | null = null;
 function servicios(): { auth: Auth; db: Firestore } {
   if (!auth || !db) {
     const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
-    auth = initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+    // En la vista web (solo para revisar pantallas) Metro elige la versión de navegador, que no trae getReactNativePersistence.
+    const persistence = Platform.OS === 'web' ? browserLocalPersistence : getReactNativePersistence(AsyncStorage);
+    auth = initializeAuth(app, { persistence });
     // ignoreUndefinedProperties: los campos opcionales ausentes no hacen fallar la escritura.
     db = initializeFirestore(app, { ignoreUndefinedProperties: true });
   }

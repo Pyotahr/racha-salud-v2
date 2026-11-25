@@ -39,7 +39,7 @@
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "medir:sin-jit": "tsc --ignoreConfig src/utils/rendimiento.test.ts --outDir .medicion --rootDir . --module commonjs --moduleResolution node10 --target es2022 --rewriteRelativeImportExtensions --allowImportingTsExtensions --skipLibCheck --types node --ignoreDeprecations 6.0 && node --jitless --test .medicion/src/utils/rendimiento.test.js",
+    "medir:sin-jit": "tsc --ignoreConfig src/utils/rendimiento.test.ts src/utils/rendimientoV3.test.ts --outDir .medicion --rootDir . --module commonjs --moduleResolution node10 --target es2022 --rewriteRelativeImportExtensions --allowImportingTsExtensions --skipLibCheck --types node --ignoreDeprecations 6.0 --noImplicitAny false && node --jitless --test .medicion/src/utils/rendimiento.test.js .medicion/src/utils/rendimientoV3.test.js",
     "test:reglas": "npx --yes firebase-tools@13.35.1 emulators:exec --only firestore --project demo-racha-salud \"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test pruebas-reglas/reglas.test.ts\""
   },
   "private": true
