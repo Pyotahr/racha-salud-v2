@@ -27,3 +27,16 @@
 - `src/services/nube.ts:29`: `initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })`.
 - `src/services/nube.ts:80` (`borrarCuenta`): reautenticar → borrar documento → borrar usuario (Ley 21.719).
 - `firestore.rules:39`: `match /usuarios/{uid}` con `esDueno(uid)`; `list` cerrado; forma y tamaño acotados. Pruebas: `pruebas-reglas/reglas.test.ts` (7/7 en el emulador).
+
+## Grilla con `map` y keys
+- `src/components/GrillaMes.tsx`: `semana.map(dia => <Pressable key={dia} …>)` · key = "AAAA-MM-DD"; celdas vacías con su posición. 42 celdas fijas: `map`, no `FlatList`.
+- `src/app/(tabs)/calendario.tsx`: `conteos` y `lista` con `useMemo` (derivados del estado).
+
+## Rendimiento en React
+- `src/hooks/useTema.tsx`: contexto aparte con un valor estable (la paleta): marcar no redibuja las filas memoizadas.
+- `src/components/FilaHabito.tsx`: `React.memo` con props primitivas; manejadores con `useCallback` en las pantallas.
+- `src/hooks/useHabitos.tsx` (`alternar`): mide la lógica del toque con `performance.now()` en una referencia (no redibuja).
+
+## Lúdica sin castigo
+- `src/utils/tienda.ts` (`comprar`): falla si no alcanza; el saldo nunca queda negativo.
+- `src/utils/tienda.ts` (`sumarConfianza`): un día por mascota, nunca baja.

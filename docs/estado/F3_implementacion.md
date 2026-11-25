@@ -32,3 +32,9 @@
 - Ficha: 4 apartados + recordatorio + quitar de la rutina. Explorar: `FlatList` de recomendaciones.
 - Perfil: apodo, cuenta y respaldo, condición y consentimiento, meta, "Datos y medición", borrar cuenta y datos.
 - `npx expo export -p android`: bundle 4,7 MB (Hermes). Capas: el grep no devuelve nada.
+
+## 3d · Tienda, temas y mascotas: terminada
+- `src/app/(tabs)/tienda.tsx`: saldo derivado, explicación sin castigo, temas (comprar o usar) y mascotas (comprar o activar), tarjeta "Pronto saldrán más". Sin rankings. Ítems con `React.memo`.
+- Temas: `paletaDeTema` vía `TemaProvider`; solo cambia el acento (✓ y racha siguen en brasa).
+- Mascotas: `src/components/DibujoMascota.tsx` traduce `src/data/mascotas.ts` a `react-native-svg` (misma fuente que los bocetos), con etiqueta para TalkBack y accesorio del tema en el nivel 5.
+- Confianza: `sumarConfianza` al cumplir hoy con la mascota activa (un día por mascota, nunca baja).
