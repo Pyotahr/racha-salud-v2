@@ -6,13 +6,14 @@
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
 - **Fase 2 · Diseño: terminada** (25-11-2026, con visto bueno del usuario). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
-- Siguiente: F3a (datos v3, puntos derivados, lista del día).
+- **Fase 3 · Implementación: programada** para el 25-11-2026 a las 03:05 (tarea "Racha Salud v2 · F3").
 - Plazo de entrega: **27-11-2026, 23:59**.
 
 ## Archivos clave
 | Qué | Dónde |
 |---|---|
 | Prompt maestro (requisitos, fases, rúbrica, anexos) | `docs/PROMPT_V2.md` |
+| **Pauta oficial del profesor (manda sobre la sección 12 del prompt)** | `docs/estado/PAUTA_OFICIAL.md` |
 | Reglas del proyecto | `CLAUDE.md` (+ `AGENTS.md` para Expo) |
 | Decisiones argumentadas (solo se agrega) | `docs/estado/DECISIONES.md` |
 | Cifras y pasos a confirmar en los PDF | `docs/estado/VERIFICAR.md` |
@@ -34,7 +35,7 @@
 - Firebase: proyecto `racha-salud-v2`, app web registrada (config en `src/services/firebaseConfig.ts`), Auth con correo, Firestore en `southamerica-west1` en modo producción (según el usuario; mirar la ubicación en la consola al empezar la F3b). Analytics: desvincular.
 
 ## Pendientes del usuario
-- Si existe la rúbrica oficial del T08, compartirla para reemplazar la de la sección 12.
+- Rúbrica oficial: recibida (`PAUTA_OFICIAL.md`). Faltan los integrantes con nombre completo y RUT (portada, correo y firma de la declaración de IA).
 
 ## Uso de la ventana (5 h)
 | Fecha | Sesión | 5 h | Semanal | Nota |

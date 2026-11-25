@@ -104,3 +104,7 @@
 ## 25-11-2026 · relajacion-guiada: `diasSemana` de 2 a 1 (aprobado por el usuario)
 **Antes:** `diasSemana: 2`, meta "(en el estudio, de 45 min)". **Ahora:** `diasSemana: 1`, meta "(en el estudio, 2 de 45 min en 4 semanas)".
 **Motivo:** Ghergan 2026, p. 7: "two 45-min group sessions, on the Wednesdays of weeks 1 and 3". El estudio hizo 0,5 sesiones por semana; 2 por semana lo cuadruplicaba. 1 es la meta semanal mínima de la app, así que sigue siendo `semanalDelEstudio: false`. Anotado en `VERIFICAR.md`.
+
+## 25-11-2026 · La pauta oficial reemplaza la rúbrica provisional de la sección 12 del prompt
+**Motivo:** el usuario entregó la pauta del profesor. Ahí está escrito todo lo que se evalúa (`PAUTA_OFICIAL.md`). Los cambios principales: el desarrollo tiene máximo 5 páginas, el video es de 5 a 10 minutos con voz y pesa 30 puntos, y se exigen diapositivas, la declaración de IA con 6 campos y 6 o más fuentes en APA 7.
+**Costo:** el informe de 15 apartados que pensaba el prompt pasa a un desarrollo de 5 páginas, con el detalle en los anexos.

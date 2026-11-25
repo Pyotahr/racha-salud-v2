@@ -42,3 +42,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# pauta oficial del profesor (copia local, no se publica)
+docs/referencia/pauta_U3_oficial.html
