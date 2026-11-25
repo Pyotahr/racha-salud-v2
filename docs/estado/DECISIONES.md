@@ -79,3 +79,7 @@
 
 ## 25-11-2026 · `eas.json`: perfil `preview` con `distribution: internal` y `android.buildType: "apk"`
 **Motivo:** el APK se instala directo en el teléfono, sin tienda (docs.expo.dev/build-reference/apk, revisado el 25-11-2026). No hay perfil `development` porque necesitaría `expo-dev-client`, un paquete que no está en la sección 4.3.
+
+## 25-11-2026 · Límites de Firebase Spark y ubicación, verificados en la documentación oficial
+**Verificado** (firebase.google.com/pricing y /docs/firestore/locations, 25-11-2026): Spark "No payment method needed"; Firestore (edición Standard) 1 GiB almacenado, 50.000 lecturas, 20.000 escrituras y 20.000 borrados al día; Authentication hasta 50.000 usuarios activos al mes. `southamerica-west1` (Santiago) existe como ubicación regional de Firestore, y la ubicación no se puede cambiar después de crear la base.
+**Decisión:** base en `southamerica-west1`, creada en modo producción (todo cerrado) hasta desplegar las reglas propias en la F3b; sin Google Analytics (regla 2 de eficiencia: nada de analítica).
