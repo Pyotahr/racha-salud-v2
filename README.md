@@ -37,7 +37,7 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-- `npm test`: 81 pruebas (rachas, puntos derivados, lista del día, unión de marcas, migración v1 → v2 → v3, accesibilidad y rendimiento).
+- `npm test`: 89 pruebas (rachas, puntos derivados, lista del día, unión de marcas, migración v1 → v2 → v3, accesibilidad y rendimiento).
 - `npm run test:reglas`: 7 pruebas de las reglas de Firestore en el emulador (usa `firebase-tools@13.35.1` por `npx` y Java 17).
 - `npm run medir:sin-jit`: mide la lógica de un toque con 2.448 marcas en Node sin JIT.
 - En la app: Perfil → "Cargar 2 años de datos de prueba" y luego "Datos y medición" (mediana y p95 de los toques, lectura al abrir y subida a la nube).

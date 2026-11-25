@@ -83,7 +83,7 @@
     <tr><td><b>Video</b></td><td><span class="pendiente">[PENDIENTE: enlace al video (YouTube no listado o Drive), probado en incógnito]</span></td></tr>
     <tr><td><b>Presentación</b></td><td><span class="pendiente">[PENDIENTE: enlace a las diapositivas]</span></td></tr>
     <tr><td><b>Repositorio</b></td><td><span class="pendiente">[PENDIENTE: enlace al repositorio público, cuando se apruebe crearlo]</span></td></tr>
-    <tr><td><b>APK</b></td><td class="url">https://expo.dev/artifacts/eas/TgOQJK5gnEHGF5S9bwihpDy5R-3bAy4xPv064Sc84Qk.apk<br>(compilación <code>preview</code> 62ecf231, Android 64 y 32 bits; disponible hasta el 09-12-2026)</td></tr>
+    <tr><td><b>APK</b></td><td class="url">https://expo.dev/artifacts/eas/eidRZ11Rbmz45TsNFQwbY8GFp1LNDyceqv2yOTryR-Q.apk<br>(versión 1.0.1, compilación <code>preview</code> a4368d32, Android 64 y 32 bits; disponible hasta el 09-12-2026)</td></tr>
     <tr><td><b>Cuenta de prueba</b></td><td><span class="pendiente">[PENDIENTE: correo y contraseña de la cuenta de prueba del profesor]</span></td></tr>
   </table>
 </div>
@@ -150,7 +150,7 @@
   <tr><td>Marcado diario</td><td>Un toque en Hoy marca o desmarca; la racha y los puntos cambian al instante.</td><td><code>useHabitos.alternar</code></td></tr>
   <tr><td>Calendario del mes</td><td>Grilla de 42 celdas con punto lleno o contorno; al tocar un día, lista ✓, ✗ o vacío.</td><td><code>GrillaMes.tsx</code>, <code>listaDia.ts</code></td></tr>
   <tr><td>Racha actual y máxima</td><td>Calculadas desde las marcas ordenadas con búsqueda binaria (O(log n) por toque).</td><td><code>src/utils/rachas.ts</code></td></tr>
-  <tr><td>Pruebas</td><td>81 pruebas automáticas (incluida la de rendimiento) y 7 de las reglas de Firestore en el emulador.</td><td><code>npm test</code>, <code>npm run test:reglas</code></td></tr>
+  <tr><td>Pruebas</td><td>89 pruebas automáticas (incluida la de rendimiento) y 7 de las reglas de Firestore en el emulador.</td><td><code>npm test</code>, <code>npm run test:reglas</code></td></tr>
 </table>
 
 <h2>2.3 Estado derivado: puntos y rachas</h2>
@@ -208,7 +208,7 @@ useEffect(() => {
 </table>
 
 <h2>2.8 Evidencia en el teléfono físico</h2>
-<p>El APK de producción pesa 48,9 MB (meta interna: menos de 60 MB), con bibliotecas solo para ARM de 64 y 32 bits y reducción de código con R8. La Tabla 4 reúne lo medido en el teléfono <span class="pendiente">[PENDIENTE: marca, modelo y versión de Android]</span> con el procedimiento del Anexo B, y la Figura 2 muestra el recorrido.</p>
+<p>El APK de producción pesa 49,7 MB (meta interna: menos de 60 MB), con bibliotecas solo para ARM de 64 y 32 bits y reducción de código con R8. La Tabla 4 reúne lo medido en el teléfono <span class="pendiente">[PENDIENTE: marca, modelo y versión de Android]</span> con el procedimiento del Anexo B, y la Figura 2 muestra el recorrido.</p>
 <p class="titulo-tabla">Tabla 4. Resultados en el teléfono físico</p>
 <table>
   <tr><th>Medida</th><th>Meta</th><th>Resultado</th></tr>
@@ -217,7 +217,7 @@ useEffect(() => {
   <tr><td>Lectura local al abrir (mediana de 10)</td><td>&lt; 16,7 ms</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
   <tr><td>Subida a la nube (mediana de 10)</td><td>Agrupada</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
   <tr><td>RAM (PSS al abrir, a los 5 min y tras 50 toques)</td><td>Estable</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
-  <tr><td>Tamaño del APK / instalado</td><td>&lt; 100 MB</td><td>48,9 MB / <span class="pendiente">[PENDIENTE]</span></td></tr>
+  <tr><td>Tamaño del APK / instalado</td><td>&lt; 100 MB</td><td>49,7 MB / <span class="pendiente">[PENDIENTE]</span></td></tr>
 </table>
 <figure>
   <figcaption>Figura 2. Hoy, Calendario con la lista del día, ficha y "Datos y medición" en el teléfono</figcaption>
@@ -258,7 +258,7 @@ useEffect(() => {
     <b>Código:</b> Claude Code, para la estructura, la lógica, las pruebas, las reglas de Firestore, la optimización medida y la revisión de código.
     <b>Redacción:</b> Claude Code, para el borrador de este informe, el README, los guiones y las diapositivas. <span class="pendiente">[PENDIENTE: qué partes escribieron o reescribieron ustedes.]</span></td></tr>
   <tr><td>Qué NO se usó</td><td>No se usó IA para inventar cifras médicas: toda cifra tiene página en un PDF o en la guía de la OMS. No se usaron generadores de imágenes: las mascotas son formas SVG simples. La app no usa IA ni envía datos a servicios de IA. Las mediciones en el teléfono y la voz del video son del equipo. <span class="pendiente">[PENDIENTE: confirmar o agregar.]</span></td></tr>
-  <tr><td>Verificación</td><td>81 pruebas automáticas, <code>tsc</code> estricto y <code>expo lint</code> en verde; 7 pruebas de las reglas de Firestore en el emulador; consulta de la documentación versionada de Expo SDK 58 y Firebase; contraste de cada cifra con el texto del PDF y su página (<code>docs/estado/VERIFICAR.md</code>); medición propia (sección 2.7). <span class="pendiente">[PENDIENTE: revisión de ustedes de las filas ☐ de VERIFICAR.md y prueba en el teléfono.]</span></td></tr>
+  <tr><td>Verificación</td><td>89 pruebas automáticas, <code>tsc</code> estricto y <code>expo lint</code> en verde; 7 pruebas de las reglas de Firestore en el emulador; consulta de la documentación versionada de Expo SDK 58 y Firebase; contraste de cada cifra con el texto del PDF y su página (<code>docs/estado/VERIFICAR.md</code>); medición propia (sección 2.7). <span class="pendiente">[PENDIENTE: revisión de ustedes de las filas ☐ de VERIFICAR.md y prueba en el teléfono.]</span></td></tr>
   <tr><td>Modificaciones (casos)</td><td>
     1) NotebookLM asignó a "anotar comidas y bolos" una cifra que era de seguir dosis sugeridas por un algoritmo en simulación (Khamesian et al., 2026, pp. 12-13): pasó a "conversar con tu equipo".
     2) La "proteína" en EPOC tenía un OR de 17,9 que en realidad era de masa muscular (Borges et al., 2026, p. 9): se cambió el hábito.
@@ -324,7 +324,7 @@ useEffect(() => {
 <p class="titulo-tabla">Tabla B4. Tamaño, fluidez, sincronización y batería</p>
 <table>
   <tr><th>Medida</th><th>Resultado</th></tr>
-  <tr><td>APK (PC)</td><td>48,9 MB (46,6 MiB): ARM 64 bits 22 MB, ARM 32 bits 15 MB, resto 9 MB; sin x86</td></tr>
+  <tr><td>APK (PC)</td><td>49,7 MB (47,4 MiB): ARM 64 bits 24 MB, ARM 32 bits 16 MB, resto 9 MB; sin x86 (versión 1.0.1)</td></tr>
   <tr><td>Paquete de JavaScript (Hermes)</td><td>4,7 MB</td></tr>
   <tr><td>Instalado (Ajustes → Apps)</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>
   <tr><td>Fluidez (barras HWUI al cambiar de mes y desplazar)</td><td><span class="pendiente">[PENDIENTE]</span></td></tr>

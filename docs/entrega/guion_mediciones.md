@@ -60,7 +60,7 @@ adb shell dumpsys meminfo cl.utem.rachasalud | Select-String "TOTAL PSS|TOTAL RS
 Meta: estable (sin subir de forma sostenida).
 
 ## 7 · Tamaño
-- `.apk`: **48,9 MB** medido en el PC (46,6 MiB, compilación `62ecf231`); confirmar en el teléfono `____ MB` (Explorador de archivos o `(Get-Item .\racha-salud.apk).Length / 1MB` en el PC).
+- `.apk`: **49,7 MB** medido en el PC (47,4 MiB, versión 1.0.1, compilación `a4368d32`); confirmar en el teléfono `____ MB` (Explorador de archivos o `(Get-Item .\racha-salud.apk).Length / 1MB` en el PC).
 - Instalado: `____ MB` (Ajustes → Apps → Racha Salud → Almacenamiento).
 - Meta: < 100 MB (interna < 60 MB). Solo hay una compilación (las opciones de reducción ya venían activas), así que no hay "antes": se reporta como limitación o se compila una vez sin ellas si queda tiempo.
 
