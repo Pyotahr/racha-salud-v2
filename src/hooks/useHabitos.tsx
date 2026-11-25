@@ -12,6 +12,7 @@ import { textoRecordatorio } from '../utils/textos.ts';
 import { claveDe, desdeClave } from '../utils/fechas.ts';
 import { estaMarcado } from '../utils/listaDia.ts';
 import { podarEliminados } from '../utils/sincronizacion.ts';
+import { limpiarNombre } from '../utils/habitoPropio.ts';
 import { agregarMuestra, estadisticas, type Estadisticas } from '../utils/medicion.ts';
 import { alternarDiaConPuntos, puntos as calcularPuntos } from '../utils/puntos.ts';
 import { resumir } from '../utils/rachas.ts';
@@ -29,6 +30,8 @@ export interface ContextoHabitos {
   /** Tiempo de lectura y conversión de los datos al abrir, en ms. */
   msCarga: number | null;
   agregar: (origen: string) => void;
+  /** Hábito propio (sin estudio). El nombre ya viene validado (errorNombre). Devuelve su id. */
+  crearPropio: (nombre: string, metaSemanal: number) => string;
   completarOnboarding: (perfil: Perfil, idsRecomendados: readonly string[], mascota: MascotaId) => void;
   cambiarPerfil: (cambios: Partial<Perfil>) => void;
   cambiarHabito: (id: string, cambios: Partial<Pick<Habito, 'metaSemanal' | 'recordatorio' | 'pasos' | 'nombre'>>) => void;
@@ -151,6 +154,15 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
       const h = nuevoHabito(d, origen, 0);
       return h ? conHabito(d, h) : d;
     });
+  }, []);
+
+  const crearPropio = useCallback((nombre: string, metaSemanal: number) => {
+    const id = nuevoId();
+    setDatos(d => conHabito(d, {
+      id, nombre: limpiarNombre(nombre), creado: claveDe(new Date()), actualizado: Date.now(), metaSemanal,
+      color: COLORES_HABITO[d.habitos.length % COLORES_HABITO.length],
+    }));
+    return id;
   }, []);
 
   const completarOnboarding = useCallback((perfil: Perfil, ids: readonly string[], mascota: MascotaId) => {
@@ -291,9 +303,9 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
   }, [firma, estado]);
 
   const valor = useMemo<ContextoHabitos>(() => ({
-    estado, error, datos, hoy, puntos, msCarga, agregar, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
+    estado, error, datos, hoy, puntos, msCarga, agregar, crearPropio, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
     alternar, obtener, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar,
-  }), [estado, error, datos, hoy, puntos, msCarga, agregar, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
+  }), [estado, error, datos, hoy, puntos, msCarga, agregar, crearPropio, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
     alternar, obtener, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

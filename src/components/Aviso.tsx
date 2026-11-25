@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from './Texto.tsx';
 import { COLORES, ESPACIO, TIPO, TOQUE_MIN } from '../constants/tema.ts';
 import { BotonPrincipal } from './BotonPrincipal.tsx';
 import { useTema } from '../hooks/useTema.tsx';

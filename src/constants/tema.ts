@@ -88,7 +88,8 @@ export const DEGRADADO = {
 };
 
 /**
- * Escala tipográfica (sp). Se respeta el tamaño de letra del sistema: nunca allowFontScaling={false}.
+ * Escala tipográfica (sp). Base subida 1 sp tras la prueba en el teléfono (25-11-2026: "más legible para quien usa lentes").
+ * La letra del sistema se respeta hasta 1,5 y se suma la escala elegida en la app (components/Texto.tsx, utils/letra.ts).
  * Con letra 2,0 los textos crecen al doble: ninguna fila fija su alto, todo envuelve (lección 4 de la v1).
  * Los números de racha y puntos usan cifras tabulares para que no salten al cambiar.
  */
@@ -96,10 +97,10 @@ export const TIPO = {
   titular: { fontSize: 32, lineHeight: 38, fontWeight: '700' },
   titulo: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   subtitulo: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
-  cuerpo: { fontSize: 17, lineHeight: 24, fontWeight: '400' },
-  cuerpoFuerte: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
-  secundario: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
-  leyenda: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  cuerpo: { fontSize: 18, lineHeight: 25, fontWeight: '400' },
+  cuerpoFuerte: { fontSize: 18, lineHeight: 25, fontWeight: '600' },
+  secundario: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
+  leyenda: { fontSize: 14, lineHeight: 19, fontWeight: '400' },
   boton: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
   cifra: { fontSize: 44, lineHeight: 48, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;

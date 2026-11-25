@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Campo } from '../components/Campo.tsx';
+import { Text } from '../components/Texto.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotonPrincipal } from '../components/BotonPrincipal.tsx';
 import { CabeceraPaso } from '../components/CabeceraPaso.tsx';
@@ -9,9 +11,10 @@ import { DibujoMascota } from '../components/DibujoMascota.tsx';
 import { FormularioCuenta } from '../components/FormularioCuenta.tsx';
 import { ListaCondiciones } from '../components/ListaCondiciones.tsx';
 import { MantenPulsado } from '../components/MantenPulsado.tsx';
+import { SelectorLetra } from '../components/SelectorLetra.tsx';
 import { TarjetaOpcion } from '../components/TarjetaOpcion.tsx';
 import { BORDE, COLORES, ESPACIO, MARGEN, MARGEN_BOTON, RADIO, TIPO } from '../constants/tema.ts';
-import { AVISO_MEDICO, DIAS_SEMANA_POR_DEFECTO } from '../data/catalogo.ts';
+import { AVISO_MEDICO, CONDICION_POR_ID, DIAS_SEMANA_POR_DEFECTO } from '../data/catalogo.ts';
 import { MASCOTAS, ORDEN_MASCOTAS, type MascotaId } from '../data/mascotas.ts';
 import { useCuenta } from '../hooks/useCuenta.tsx';
 import { useHabitos } from '../hooks/useHabitos.tsx';
@@ -44,6 +47,8 @@ export default function OnboardingScreen() {
   const [meta, setMeta] = useState(DIAS_SEMANA_POR_DEFECTO);
   const [mascota, setMascota] = useState<MascotaId>('pastor');
   const [elegidos, setElegidos] = useState<ReadonlySet<string> | null>(null);
+  // Se eligió una condición sensible sin aceptar el consentimiento y se tocó Continuar: se pregunta en el pie.
+  const [preguntando, setPreguntando] = useState(false);
 
   // Al terminar, o si inicia sesión con una cuenta que ya tenía perfil (la sincronización lo trae), sale a Hoy.
   useEffect(() => {
@@ -73,7 +78,7 @@ export default function OnboardingScreen() {
     return () => sub.remove();
   }, [paso, atras]);
 
-  const cambiarCondiciones = useCallback((c: CondicionId[]) => { setCondiciones(c); setElegidos(null); }, []);
+  const cambiarCondiciones = useCallback((c: CondicionId[]) => { setCondiciones(c); setElegidos(null); setPreguntando(false); }, []);
   const elegirMeta = useCallback((id: string) => setMeta(Number(id)), []);
   const alternarHabito = useCallback((id: string) => {
     setElegidos(prev => {
@@ -95,6 +100,11 @@ export default function OnboardingScreen() {
 
   const pie = { paddingBottom: Math.max(insets.bottom, ESPACIO.s) + MARGEN_BOTON };
   const puedeSeguir = !sensibles || consentimiento;
+  // Continuar nunca se apaga (prueba en el teléfono: no se entendía por qué el botón dejaba de responder).
+  const continuarSobreTi = () => (puedeSeguir ? siguiente() : setPreguntando(true));
+  const aceptarYSeguir = () => { setConsentimiento(true); setPreguntando(false); siguiente(); };
+  const seguirSinCondicion = () => { cambiarCondiciones(condiciones.filter(c => c === 'general')); siguiente(); };
+  const nombresSensibles = condiciones.filter(c => c !== 'general').map(c => CONDICION_POR_ID.get(c)?.nombre ?? c).join(', ');
 
   return (
     <View style={[s.pantalla, { paddingTop: insets.top + ESPACIO.s }]}>
@@ -110,6 +120,11 @@ export default function OnboardingScreen() {
           <ScrollView contentContainerStyle={s.contenido}>
             <Text style={s.titular} accessibilityRole="header">Racha Salud</Text>
             <Text style={s.secundario}>Hábitos pequeños, respaldados por estudios, a tu ritmo.</Text>
+            <View style={s.tarjeta}>
+              <Text style={s.cuerpoFuerte}>Elige el tamaño de letra</Text>
+              <Text style={s.secundario}>Puedes cambiarlo después en Perfil.</Text>
+              <SelectorLetra />
+            </View>
             <View style={s.tarjeta}><Text style={s.cuerpo}>Elige lo que te sirve y márcalo en un toque.</Text></View>
             <View style={s.tarjeta}><Text style={s.cuerpo}>Gana puntos por tu esfuerzo. Nunca los pierdes por fallar un día.</Text></View>
             <View style={[s.tarjeta, s.aviso]}><Text style={s.cuerpo}>{AVISO_MEDICO}</Text></View>
@@ -142,13 +157,13 @@ export default function OnboardingScreen() {
           <ScrollView contentContainerStyle={s.contenido} keyboardShouldPersistTaps="handled">
             <Text style={s.titulo} accessibilityRole="header">Sobre ti</Text>
             <Text style={s.etiqueta} nativeID="et-nombre">Tu nombre o apodo (opcional)</Text>
-            <TextInput value={nombre} onChangeText={setNombre} accessibilityLabelledBy="et-nombre" accessibilityLabel="Tu nombre o apodo"
-              maxLength={40} style={s.campo} autoComplete="nickname" />
+            <Campo value={nombre} onChangeText={setNombre} accessibilityLabelledBy="et-nombre" accessibilityLabel="Tu nombre o apodo"
+              maxLength={40} autoComplete="nickname" />
             <Text style={s.subtitulo}>¿Para qué quieres recomendaciones?</Text>
             <Text style={s.secundario}>Puedes elegir varias o ninguna.</Text>
             <ListaCondiciones seleccion={condiciones} onCambiar={cambiarCondiciones} />
             {/* Consentimiento explícito (Ley 21.719): finalidad y lugar de guardado, y la opción de no subir la condición. */}
-            <View style={s.tarjeta}>
+            <View style={[s.tarjeta, sensibles && !consentimiento && { borderWidth: BORDE.seleccion, borderColor: p.acento }]}>
               <Text style={s.cuerpoFuerte}>Tu condición de salud es un dato sensible</Text>
               <Text style={s.secundario}>Se usa solo para elegir recomendaciones. Se guarda en este teléfono y, si lo permites y tienes cuenta, en Firebase (Google Cloud). Puedes verla, cambiarla o borrarla en Perfil.</Text>
               <TarjetaOpcion id="consentimiento" texto="Acepto que se use para elegir mis recomendaciones" seleccionada={consentimiento}
@@ -156,10 +171,18 @@ export default function OnboardingScreen() {
               <TarjetaOpcion id="subir" texto="También guardarla en la nube" etiqueta="Si no, queda solo en este teléfono"
                 seleccionada={consentimiento && subirCondicion} onPress={() => { if (consentimiento) setSubirCondicion(v => !v); }} />
             </View>
-            {!puedeSeguir ? <Text style={s.secundario}>Para usar tu condición necesitamos tu consentimiento. También puedes desmarcarla y seguir con recomendaciones generales.</Text> : null}
           </ScrollView>
           <View style={[s.pie, pie]}>
-            <BotonPrincipal texto="Continuar" onPress={siguiente} deshabilitado={!puedeSeguir} />
+            {preguntando && !puedeSeguir ? (
+              <View style={s.pregunta} accessibilityLiveRegion="polite">
+                <Text style={s.cuerpoFuerte}>Para recomendarte según {nombresSensibles} necesitamos tu permiso</Text>
+                <Text style={s.secundario}>Tu condición se usa solo para elegir tus recomendaciones y queda en este teléfono.</Text>
+                <BotonPrincipal texto="Acepto que se use para elegir mis recomendaciones" onPress={aceptarYSeguir} />
+                <BotonPrincipal texto="Seguir sin usar mi condición" secundario onPress={seguirSinCondicion} />
+              </View>
+            ) : (
+              <BotonPrincipal texto="Continuar" onPress={continuarSobreTi} />
+            )}
           </View>
         </>
       ) : null}
@@ -210,11 +233,14 @@ export default function OnboardingScreen() {
       ) : null}
 
       {paso === 5 ? (
-        // Desplazable: con letra 2,0 el compromiso no cabía en una vista fija (lección 4 de la v1).
-        <ScrollView contentContainerStyle={[s.centro, pie]}>
-          <Text style={s.compromiso} accessibilityRole="header">Me comprometo a intentarlo a mi ritmo, {meta} días a la semana.</Text>
-          <Text style={s.secundarioCentro}>Si un día no se puede, sigo al otro.</Text>
-          <View style={{ height: ESPACIO.xxxl }} />
+        // Desplazable: con letra grande el compromiso no cabía en una vista fija (lección 4 de la v1).
+        // La huella va abajo, donde cae el pulgar: se "firma" la promesa.
+        <ScrollView contentContainerStyle={[s.compromisoCaja, pie]}>
+          <View style={s.centro}>
+            <Text style={s.compromisoTitulo} accessibilityRole="header">Haz una promesa contigo</Text>
+            <Text style={s.compromiso}>Me comprometo a intentarlo a mi ritmo, {meta} días a la semana.</Text>
+            <Text style={s.secundarioCentro}>Si un día no se puede, sigo al otro.</Text>
+          </View>
           <MantenPulsado onCompletar={terminar} />
         </ScrollView>
       ) : null}
@@ -233,9 +259,7 @@ const s = StyleSheet.create({
   cuerpoFuerte: { ...TIPO.cuerpoFuerte, color: COLORES.texto },
   secundario: { ...TIPO.cuerpo, color: COLORES.secundario },
   leyenda: { ...TIPO.leyenda, color: COLORES.atenuado },
-  etiqueta: { ...TIPO.secundario, color: COLORES.secundario, marginBottom: -ESPACIO.s },
-  campo: { ...TIPO.cuerpo, color: COLORES.texto, backgroundColor: COLORES.tarjeta, borderRadius: RADIO.medio,
-    borderWidth: BORDE.fino, borderColor: COLORES.bordeFuerte, minHeight: 52, paddingHorizontal: ESPACIO.l },
+  etiqueta: { ...TIPO.cuerpoFuerte, color: COLORES.texto, marginBottom: -ESPACIO.s },
   lista: { gap: ESPACIO.s },
   tarjeta: { backgroundColor: COLORES.tarjeta, borderRadius: RADIO.tarjeta, padding: ESPACIO.l, gap: ESPACIO.s },
   aviso: { borderWidth: 1.5, borderColor: COLORES.brasa },
@@ -244,7 +268,10 @@ const s = StyleSheet.create({
     backgroundColor: COLORES.tarjeta, borderRadius: RADIO.tarjeta, borderWidth: BORDE.seleccion, borderColor: COLORES.tarjeta },
   nombreMascota: { ...TIPO.secundario, color: COLORES.texto, textAlign: 'center' },
   pie: { paddingHorizontal: MARGEN_BOTON, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  centro: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: MARGEN_BOTON, gap: ESPACIO.m },
-  compromiso: { ...TIPO.titulo, color: COLORES.texto, textAlign: 'center' },
+  compromisoCaja: { flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: MARGEN_BOTON, gap: ESPACIO.xxxl },
+  centro: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: ESPACIO.l },
+  compromisoTitulo: { ...TIPO.titular, color: COLORES.texto, textAlign: 'center' },
+  compromiso: { ...TIPO.subtitulo, color: COLORES.texto, textAlign: 'center' },
+  pregunta: { gap: ESPACIO.s, backgroundColor: COLORES.elevada, borderRadius: RADIO.tarjeta, padding: ESPACIO.l },
   secundarioCentro: { ...TIPO.cuerpo, color: COLORES.secundario, textAlign: 'center' },
 });

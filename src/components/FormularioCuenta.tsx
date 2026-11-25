@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Campo } from './Campo.tsx';
+import { Text } from './Texto.tsx';
 import { BORDE, COLORES, ESPACIO, RADIO, TIPO, TOQUE_MIN } from '../constants/tema.ts';
 import { useCuenta } from '../hooks/useCuenta.tsx';
 import { useTema } from '../hooks/useTema.tsx';
@@ -46,13 +48,11 @@ export function FormularioCuenta({ modoInicial = 'crear' }: { modoInicial?: Modo
         ))}
       </View>
       <Text style={s.etiqueta} nativeID="et-correo">Correo</Text>
-      <TextInput value={correo} onChangeText={setCorreo} accessibilityLabelledBy="et-correo" accessibilityLabel="Correo"
-        autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress"
-        style={s.campo} placeholderTextColor={COLORES.atenuado} placeholder="tu@correo.cl" />
+      <Campo value={correo} onChangeText={setCorreo} accessibilityLabelledBy="et-correo" accessibilityLabel="Correo"
+        autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" placeholder="tu@correo.cl" />
       <Text style={s.etiqueta} nativeID="et-clave">Contraseña (6 caracteres o más)</Text>
-      <TextInput value={clave} onChangeText={setClave} accessibilityLabelledBy="et-clave" accessibilityLabel="Contraseña"
-        secureTextEntry autoCapitalize="none" autoComplete={modo === 'crear' ? 'new-password' : 'current-password'}
-        style={s.campo} />
+      <Campo value={clave} onChangeText={setClave} accessibilityLabelledBy="et-clave" accessibilityLabel="Contraseña"
+        secureTextEntry autoCapitalize="none" autoComplete={modo === 'crear' ? 'new-password' : 'current-password'} />
       {mensaje ? (
         <Text style={[s.mensaje, mensaje.error && { color: COLORES.error }]} accessibilityLiveRegion="polite">{mensaje.texto}</Text>
       ) : null}
@@ -73,9 +73,7 @@ const s = StyleSheet.create({
   pestana: { flex: 1, minHeight: TOQUE_MIN, borderRadius: RADIO.medio, borderWidth: BORDE.seleccion, borderColor: COLORES.borde,
     alignItems: 'center', justifyContent: 'center', padding: ESPACIO.s },
   textoPestana: { ...TIPO.secundario, color: COLORES.texto, textAlign: 'center' },
-  etiqueta: { ...TIPO.secundario, color: COLORES.secundario },
-  campo: { ...TIPO.cuerpo, color: COLORES.texto, backgroundColor: COLORES.tarjeta, borderRadius: RADIO.medio,
-    borderWidth: BORDE.fino, borderColor: COLORES.bordeFuerte, minHeight: TOQUE_MIN + 4, paddingHorizontal: ESPACIO.l },
+  etiqueta: { ...TIPO.cuerpoFuerte, color: COLORES.texto },
   mensaje: { ...TIPO.secundario, color: COLORES.exito },
   enlace: { minHeight: TOQUE_MIN, justifyContent: 'center' },
   textoEnlace: { ...TIPO.cuerpoFuerte, textDecorationLine: 'underline' },

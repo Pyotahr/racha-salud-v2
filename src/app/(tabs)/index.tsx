@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Texto.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BarraProgreso } from '../../components/BarraProgreso.tsx';
 import { DibujoMascota } from '../../components/DibujoMascota.tsx';
 import { FilaHabito } from '../../components/FilaHabito.tsx';
+import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { MASCOTAS, NIVEL_MAX, nivelDeConfianza, TEXTO_POSE, poseDeNivel } from '../../data/mascotas.ts';
@@ -18,6 +20,7 @@ import type { Habito } from '../../types/habito.ts';
 import { fechaLarga } from '../../utils/fechas.ts';
 import { conteoDelDia, estaMarcado } from '../../utils/listaDia.ts';
 import { miles } from '../../utils/textos.ts';
+import { rutaDeHabito } from '../../utils/habitoPropio.ts';
 
 const esDePasos = (h: Habito) => !!h.origen && RECOMENDACION_POR_ID.get(h.origen)?.unidad === 'pasos';
 const SALTO = String.fromCharCode(10);
@@ -40,10 +43,11 @@ export default function HoyScreen() {
     setRecien(r => (marco ? { id, n: (r?.n ?? 0) + 1 } : null));
   }, [alternar, hoy]);
   const onAbrir = useCallback((id: string) => {
-    const origen = datos.habitos.find(h => h.id === id)?.origen;
-    if (origen) router.push(`/ficha/${origen}`);
+    const h = datos.habitos.find(x => x.id === id);
+    if (h) router.push(rutaDeHabito(h));
   }, [datos.habitos]);
   const irAExplorar = useCallback(() => router.push('/explorar'), []);
+  const irANuevo = useCallback(() => router.push('/nuevo'), []);
 
   // Derivados del estado: no se guardan.
   const { habitos, marcas } = datos;
@@ -58,13 +62,13 @@ export default function HoyScreen() {
   const renderItem = useCallback(({ item }: { item: Habito }) => {
     const hecho = estaMarcado(datos.marcas[item.id] ?? [], hoy);
     const sem = semanas[item.id];
-    const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : '';
+    const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : 'Hábito propio';
     const lineas = [sem ? `${sem.hechos} de ${sem.meta} esta semana` : '',
       esDePasos(item) && podometro.estado === 'listo' ? `${miles(podometro.pasos)} pasos desde que abriste Hoy` : ''];
     return (
       <FilaHabito id={item.id} nombre={item.nombre} meta={meta} estado={hecho ? 'hecho' : 'vacio'} editable
         etiqueta={`${item.nombre}, ${hecho ? 'hecho hoy. Toca para desmarcar' : 'pendiente. Toca para marcar hecho'}`}
-        onAlternar={onAlternar} onAbrir={item.origen ? onAbrir : undefined}
+        onAlternar={onAlternar} onAbrir={onAbrir}
         detalle={lineas.filter(Boolean).join(SALTO)} masDiez={recien?.id === item.id && hecho ? recien.n : undefined} />
     );
   }, [datos.marcas, hoy, semanas, podometro.estado, podometro.pasos, recien, onAlternar, onAbrir]);
@@ -107,35 +111,27 @@ export default function HoyScreen() {
               <Text style={s.secundario}>{hechos === total ? 'Todo cumplido hoy' : `${hechos} de ${total} hábitos hoy`}</Text>
             </View>
           ) : null}
-          {hayPasos && (podometro.estado === 'sin-preguntar' || podometro.estado === 'sin-permiso' || podometro.estado === 'no-disponible') ? (
-            <View style={s.tarjeta}>
-              <Text style={s.cuerpoFuerte}>Contar tus pasos</Text>
-              {podometro.estado === 'sin-preguntar' ? (
-                <>
-                  <Text style={s.secundario}>Con tu permiso, el contador de pasos del teléfono suma tus pasos mientras miras esta pantalla. No usa el GPS ni corre en segundo plano.</Text>
-                  <Pressable onPress={podometro.pedirPermiso} accessibilityRole="button" style={s.enlace}>
-                    <Text style={[s.textoEnlace, { color: p.acento }]}>Permitir contar pasos</Text>
-                  </Pressable>
-                </>
-              ) : (
-                <Text style={s.secundario}>
-                  {podometro.estado === 'sin-permiso'
-                    ? 'Sin permiso para contar pasos. Puedes activarlo en los ajustes del teléfono o marcar el hábito a mano.'
-                    : 'Este teléfono no tiene contador de pasos. Marca el hábito a mano.'}
-                </Text>
-              )}
-            </View>
+          {total > 0 && hechos === 0 ? (
+            <Text style={s.pista}>Toca el círculo de un hábito cuando lo cumplas hoy.</Text>
           ) : null}
+          {hayPasos ? <TarjetaPasos estado={podometro.estado} pedirPermiso={podometro.pedirPermiso} /> : null}
         </View>
       }
       ListEmptyComponent={
         <Aviso titulo="Todavía no tienes hábitos" texto="Elige uno y márcalo cada día que lo cumplas." accion="Elegir un hábito" onAccion={irAExplorar} />
       }
-      ListFooterComponent={total > 0 ? (
-        <Pressable onPress={irAExplorar} accessibilityRole="button" style={s.enlace}>
-          <Text style={[s.textoEnlace, { color: p.acento }]}>Agregar otro hábito</Text>
-        </Pressable>
-      ) : undefined}
+      ListFooterComponent={
+        <View>
+          {total > 0 ? (
+            <Pressable onPress={irAExplorar} accessibilityRole="button" style={s.enlace}>
+              <Text style={[s.textoEnlace, { color: p.acento }]}>Agregar un hábito recomendado</Text>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={irANuevo} accessibilityRole="button" style={s.enlace}>
+            <Text style={[s.textoEnlace, { color: p.acento }]}>Crear mi propio hábito</Text>
+          </Pressable>
+        </View>
+      }
     />
   );
 }
@@ -154,6 +150,7 @@ const s = StyleSheet.create({
   tabular: { fontVariant: ['tabular-nums'], color: COLORES.texto, fontWeight: '600' },
   progreso: { gap: ESPACIO.xs },
   secundario: { ...TIPO.secundario, color: COLORES.secundario },
+  pista: { ...TIPO.cuerpo, color: COLORES.texto },
   cuerpoFuerte: { ...TIPO.cuerpoFuerte, color: COLORES.texto },
   tarjeta: { backgroundColor: COLORES.tarjeta, borderRadius: RADIO.tarjeta, padding: ESPACIO.l, gap: ESPACIO.s },
   enlace: { minHeight: TOQUE_MIN, justifyContent: 'center' },

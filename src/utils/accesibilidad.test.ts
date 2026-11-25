@@ -68,3 +68,13 @@ test('las listas que crecen usan FlatList con keyExtractor', () => {
     for (const e of etiquetas(fuente(p), 'FlatList')) assert.match(e, /keyExtractor=/, p);
   }
 });
+
+test('todo el texto pasa por components/Texto.tsx y todo campo por Campo.tsx (tamaño de letra elegido y tope)', () => {
+  for (const p of UI) {
+    if (p.endsWith('Texto.tsx') || p.endsWith('Campo.tsx')) continue;
+    const imp = fuente(p).match(/import \{([^}]*)\} from 'react-native'/)?.[1] ?? '';
+    const nombres = imp.split(',').map(n => n.trim());
+    assert.ok(!nombres.includes('Text'), `${p}: importa Text de react-native`);
+    assert.ok(!nombres.includes('TextInput'), `${p}: importa TextInput de react-native`);
+  }
+});

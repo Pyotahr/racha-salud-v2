@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Text, type ColorValue } from 'react-native';
+import { type ColorValue } from 'react-native';
+import { Text } from '../../components/Texto.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icono, type NombreIcono } from '../../components/Icono.tsx';
 import { COLORES, TIPO } from '../../constants/tema.ts';

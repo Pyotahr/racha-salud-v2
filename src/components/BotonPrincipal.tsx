@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from './Texto.tsx';
 import { ALTO_BOTON, BORDE, COLORES, RADIO, TIPO } from '../constants/tema.ts';
 
 interface Props {

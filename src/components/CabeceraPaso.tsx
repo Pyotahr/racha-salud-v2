@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Texto.tsx';
 import { COLORES, ESPACIO, TIPO, TOQUE_MIN } from '../constants/tema.ts';
 import { BarraProgreso } from './BarraProgreso.tsx';
 

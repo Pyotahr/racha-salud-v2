@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Texto.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { FilaHabito } from '../../components/FilaHabito.tsx';
 import { GrillaMes } from '../../components/GrillaMes.tsx';
@@ -11,6 +12,7 @@ import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import type { ClaveDia } from '../../types/habito.ts';
 import { claveDe, desdeClave, diasDelMes, fechaLarga, nombreMes } from '../../utils/fechas.ts';
 import { conteoDelDia, inicioHabito, listaDelDia, type FilaDia } from '../../utils/listaDia.ts';
+import { rutaDeHabito } from '../../utils/habitoPropio.ts';
 
 const TEXTO_ESTADO = { hecho: 'hecho', falta: 'no hecho', vacio: 'sin marcar' } as const;
 
@@ -51,8 +53,8 @@ export default function CalendarioScreen() {
 
   const onAlternar = useCallback((id: string) => { alternar(id, elegido); }, [alternar, elegido]);
   const onAbrir = useCallback((id: string) => {
-    const origen = datos.habitos.find(h => h.id === id)?.origen;
-    if (origen) router.push(`/ficha/${origen}`);
+    const h = datos.habitos.find(x => x.id === id);
+    if (h) router.push(rutaDeHabito(h));
   }, [datos.habitos]);
 
   const dia = Number(elegido.slice(8));
@@ -61,13 +63,13 @@ export default function CalendarioScreen() {
     const antes = elegido < inicioHabito(h, datos.marcas[h.id] ?? []);
     const meta = antes
       ? `Lo agregaste el ${Number(h.creado.slice(8))} de ${nombreMes(Number(h.creado.slice(0, 4)), Number(h.creado.slice(5, 7)) - 1).split(' ')[0]}`
-      : (h.origen ? RECOMENDACION_POR_ID.get(h.origen)?.meta ?? '' : '');
+      : (h.origen ? RECOMENDACION_POR_ID.get(h.origen)?.meta ?? '' : 'Hábito propio');
     const etiqueta = item.editable
       ? `${h.nombre}, ${TEXTO_ESTADO[item.estado]} el ${dia}. Toca para ${item.estado === 'hecho' ? 'desmarcar' : 'marcar hecho'}`
       : `${h.nombre}, ${antes ? 'aún no estaba en tu rutina' : 'día futuro'}`;
     return (
       <FilaHabito id={h.id} nombre={h.nombre} meta={meta} estado={item.estado} editable={item.editable}
-        etiqueta={etiqueta} onAlternar={onAlternar} onAbrir={h.origen ? onAbrir : undefined} />
+        etiqueta={etiqueta} onAlternar={onAlternar} onAbrir={onAbrir} />
     );
   }, [elegido, dia, datos.marcas, onAlternar, onAbrir]);
 

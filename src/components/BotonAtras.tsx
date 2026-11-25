@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from './Texto.tsx';
 import { COLORES, TIPO, TOQUE_MIN } from '../constants/tema.ts';
 
 /** Volver a la pantalla anterior, o a Hoy si se llegó directo (por ejemplo desde un enlace). */

@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Texto.tsx';
 import { BORDE, CALENDARIO, COLORES, TIPO } from '../constants/tema.ts';
 import { useTema } from '../hooks/useTema.tsx';
 import type { ClaveDia } from '../types/habito.ts';

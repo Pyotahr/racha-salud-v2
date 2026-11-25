@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Texto.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotonAtras } from '../components/BotonAtras.tsx';
+import { BotonPrincipal } from '../components/BotonPrincipal.tsx';
 import { FilaRecomendacion } from '../components/FilaRecomendacion.tsx';
 import { COLORES, ESPACIO, MARGEN, TIPO } from '../constants/tema.ts';
 import { CONDICION_POR_ID } from '../data/catalogo.ts';
@@ -19,6 +21,7 @@ export default function ExplorarScreen() {
   const lista = useMemo(() => recomendar(condiciones ?? []), [condiciones]);
   const enRutina = useMemo(() => new Set(datos.habitos.map(h => h.origen)), [datos.habitos]);
   const abrir = useCallback((id: string) => router.push(`/ficha/${id}`), []);
+  const irANuevo = useCallback(() => router.push('/nuevo'), []);
   const renderItem = useCallback(({ item }: { item: HabitoRecomendado }) => (
     <FilaRecomendacion rec={item} enRutina={enRutina.has(item.id)} onAbrir={abrir} />
   ), [enRutina, abrir]);
@@ -39,6 +42,7 @@ export default function ExplorarScreen() {
           <BotonAtras />
           <Text style={s.titulo} accessibilityRole="header">Hábitos para ti</Text>
           <Text style={s.secundario}>Según lo que elegiste: {nombres || 'sin condición'}. Puedes cambiarlo en Perfil.</Text>
+          <BotonPrincipal texto="Crear mi propio hábito" secundario onPress={irANuevo} />
         </View>
       }
     />

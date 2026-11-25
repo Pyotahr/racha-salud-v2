@@ -1,5 +1,6 @@
 import { memo, useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Texto.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { DibujoMascota } from '../../components/DibujoMascota.tsx';
 import { BORDE, COLORES, ESPACIO, MARGEN, ORDEN_TEMAS, RADIO, TEMAS, TIPO, type TemaId } from '../../constants/tema.ts';

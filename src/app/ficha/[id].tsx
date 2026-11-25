@@ -1,15 +1,18 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Texto.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotonAtras, volver } from '../../components/BotonAtras.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
 import { Recordatorio } from '../../components/Recordatorio.tsx';
+import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { AVISO_MEDICO, AVISO_PREPRINT, CONDICION_POR_ID, META_CONVERSAR, RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { REFERENCIA_POR_ID } from '../../data/referencias.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
+import { usePermisoPasos } from '../../hooks/usePasos.ts';
 import { useTema } from '../../hooks/useTema.tsx';
 
 /**
@@ -24,6 +27,9 @@ export default function FichaScreen() {
   const [errorEnlace, setErrorEnlace] = useState<string | null>(null);
   const [quitando, setQuitando] = useState(false);
   const rec = RECOMENDACION_POR_ID.get(id ?? '');
+  const habito = rec ? datos.habitos.find(h => h.origen === rec.id) : undefined;
+  // El permiso de pasos se pide aquí, justo al agregar un hábito de pasos (prueba en el teléfono).
+  const pasosPermiso = usePermisoPasos(rec?.unidad === 'pasos' && !!habito);
 
   const abrirEstudio = useCallback((url: string) => {
     setErrorEnlace(null);
@@ -32,7 +38,6 @@ export default function FichaScreen() {
 
   if (!rec) return <Aviso titulo="No encontramos esa ficha" accion="Volver" onAccion={volver} />;
 
-  const habito = datos.habitos.find(h => h.origen === rec.id);
   const conversar = rec.tipo === 'conversar';
   const cond = rec.condiciones.map(c => CONDICION_POR_ID.get(c)?.nombre ?? c).join(' · ');
   const pasos = rec.comoSeLogra;
@@ -54,10 +59,13 @@ export default function FichaScreen() {
 
         {!conversar ? (
           habito ? (
-            <View style={s.tarjeta}>
-              <Text style={[s.etiqueta, { color: p.acento }]}>En tu rutina</Text>
-              <Recordatorio habito={habito} />
-            </View>
+            <>
+              <View style={s.tarjeta}>
+                <Text style={[s.etiqueta, { color: p.acento }]}>En tu rutina</Text>
+                <Recordatorio habito={habito} />
+              </View>
+              {rec.unidad === 'pasos' ? <TarjetaPasos estado={pasosPermiso.estado} pedirPermiso={pasosPermiso.pedirPermiso} /> : null}
+            </>
           ) : (
             <BotonPrincipal texto="Agregar a mi rutina" onPress={() => agregar(rec.id)} />
           )

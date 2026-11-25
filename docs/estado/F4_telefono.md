@@ -28,8 +28,10 @@
 ## Mediciones en el teléfono
 - Todas pendientes (las hace el usuario). Marcadores en `guion_mediciones.md`. Solo el tamaño del `.apk` está medido (en el PC).
 
-## Fallos en el teléfono
-- (vacío: se llena al probar)
+## Fallos en el teléfono (primera prueba del usuario, 25-11-2026)
+- Bien: lista del día en Calendario, explicación antes del permiso de avisos, borrar cuenta y datos.
+- Arreglado en código (ver DECISIONES, "Cambios tras la primera prueba"): Continuar apagado sin explicación en "Sobre ti", campos y letra poco legibles, "toca aquí" en el compromiso (ahora huella), círculo para marcar invisible, permiso de pasos que no aparecía, hora del recordatorio de 30 en 30 min, no se podía crear un hábito propio, tamaño de letra al comenzar.
+- **Falta:** compilar un APK nuevo y repetir la lista en el teléfono (nada de esto se vio en un teléfono todavía).
 
 ## Commits de la F4
 - `76d568d` build: `.easignore`.

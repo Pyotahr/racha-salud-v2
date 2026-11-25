@@ -3,20 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { contarPasos, estadoPodometro, pedirPermisoPodometro, type EstadoPodometro } from '../services/podometro.ts';
 
-/**
- * Podómetro solo mientras la pantalla tiene el foco y la app está en primer plano (regla 3 de eficiencia).
- * Se suscribe al enfocar Hoy y se cancela en el `return` del efecto, al salir de la pantalla y al pasar a segundo plano.
- * `activo` = false (no hay hábitos de pasos) no toca el sensor.
- */
-export function usePasos(activo: boolean) {
-  const [estado, setEstado] = useState<EstadoPodometro | 'revisando'>('revisando');
-  const [pasos, setPasos] = useState(0);
-  const [primerPlano, setPrimerPlano] = useState(AppState.currentState === 'active');
+export type { EstadoPodometro };
 
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', e => setPrimerPlano(e === 'active'));
-    return () => sub.remove();
-  }, []);
+/**
+ * Permiso del podómetro, sin contar. Lo usa la ficha al agregar un hábito de pasos (el permiso se pide
+ * cuando tiene sentido, no al abrir la app) y Hoy. `activo` = false no toca el sensor.
+ */
+export function usePermisoPasos(activo: boolean) {
+  const [estado, setEstado] = useState<EstadoPodometro | 'revisando'>('revisando');
 
   useEffect(() => {
     if (!activo) return;
@@ -28,11 +22,6 @@ export function usePasos(activo: boolean) {
     return () => { vigente = false; };
   }, [activo]);
 
-  useFocusEffect(useCallback(() => {
-    if (!activo || !primerPlano || estado !== 'listo') return;
-    return contarPasos(setPasos);
-  }, [activo, primerPlano, estado]));
-
   /** Se llama desde la tarjeta que explica para qué sirve el permiso (en contexto). */
   const pedirPermiso = useCallback(async () => {
     try {
@@ -41,6 +30,28 @@ export function usePasos(activo: boolean) {
       setEstado('no-disponible');
     }
   }, []);
+
+  return { estado, pedirPermiso };
+}
+
+/**
+ * Podómetro solo mientras la pantalla tiene el foco y la app está en primer plano (regla 3 de eficiencia).
+ * Se suscribe al enfocar Hoy y se cancela en el `return` del efecto, al salir de la pantalla y al pasar a segundo plano.
+ */
+export function usePasos(activo: boolean) {
+  const { estado, pedirPermiso } = usePermisoPasos(activo);
+  const [pasos, setPasos] = useState(0);
+  const [primerPlano, setPrimerPlano] = useState(AppState.currentState === 'active');
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', e => setPrimerPlano(e === 'active'));
+    return () => sub.remove();
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    if (!activo || !primerPlano || estado !== 'listo') return;
+    return contarPasos(setPasos);
+  }, [activo, primerPlano, estado]));
 
   return { estado, pasos, pedirPermiso };
 }

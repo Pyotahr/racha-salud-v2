@@ -1,12 +1,15 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Campo } from '../../components/Campo.tsx';
+import { SelectorLetra } from '../../components/SelectorLetra.tsx';
+import { Text } from '../../components/Texto.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
 import { FormularioCuenta } from '../../components/FormularioCuenta.tsx';
 import { ListaCondiciones } from '../../components/ListaCondiciones.tsx';
 import { TarjetaOpcion } from '../../components/TarjetaOpcion.tsx';
-import { BORDE, COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
+import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { AVISO_MEDICO } from '../../data/catalogo.ts';
 import { useCuenta, type EstadoNube } from '../../hooks/useCuenta.tsx';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
@@ -69,8 +72,13 @@ export default function PerfilScreen() {
       <Text style={s.titulo} accessibilityRole="header">Perfil</Text>
 
       <Seccion titulo="Tu nombre o apodo">
-        <TextInput defaultValue={perfil.nombre} onEndEditing={e => cambiarPerfil({ nombre: e.nativeEvent.text.trim().slice(0, 40) })}
-          accessibilityLabel="Tu nombre o apodo" maxLength={40} style={s.campo} />
+        <Campo defaultValue={perfil.nombre} onEndEditing={e => cambiarPerfil({ nombre: e.nativeEvent.text.trim().slice(0, 40) })}
+          accessibilityLabel="Tu nombre o apodo" maxLength={40} />
+      </Seccion>
+
+      <Seccion titulo="Tamaño de letra">
+        <Text style={s.secundario}>Se suma a la letra del teléfono, con un tope para que nada se corte.</Text>
+        <SelectorLetra />
       </Seccion>
 
       <Seccion titulo="Cuenta y respaldo">
@@ -139,8 +147,8 @@ export default function PerfilScreen() {
           <>
             <Text style={s.cuerpo}>Se borran tus hábitos, marcas, puntos y compras de este teléfono{sesion ? ', tu documento en la nube y tu cuenta' : ''}. No se puede deshacer.</Text>
             {sesion ? (
-              <TextInput value={clave} onChangeText={setClave} secureTextEntry accessibilityLabel="Tu contraseña, para confirmar"
-                placeholder="Tu contraseña, para confirmar" placeholderTextColor={COLORES.atenuado} style={s.campo} />
+              <Campo value={clave} onChangeText={setClave} secureTextEntry accessibilityLabel="Tu contraseña, para confirmar"
+                placeholder="Tu contraseña, para confirmar" />
             ) : null}
             <BotonPrincipal texto="Sí, borrar todo" onPress={borrarTodo} deshabilitado={!!sesion && clave.length < 6} />
             <BotonPrincipal texto="Cancelar" secundario onPress={() => setBorrando(false)} />
@@ -185,8 +193,6 @@ const s = StyleSheet.create({
   leyenda: { ...TIPO.leyenda, color: COLORES.atenuado },
   tarjeta: { backgroundColor: COLORES.tarjeta, borderRadius: RADIO.tarjeta, padding: ESPACIO.l, gap: ESPACIO.s },
   lista: { gap: ESPACIO.s },
-  campo: { ...TIPO.cuerpo, color: COLORES.texto, backgroundColor: COLORES.elevada, borderRadius: RADIO.medio,
-    borderWidth: BORDE.fino, borderColor: COLORES.bordeFuerte, minHeight: 52, paddingHorizontal: ESPACIO.l },
   dato: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: ESPACIO.s, minHeight: 32 },
   valor: { ...TIPO.cuerpoFuerte, color: COLORES.texto, fontVariant: ['tabular-nums'] },
   enlace: { minHeight: TOQUE_MIN, justifyContent: 'center' },
