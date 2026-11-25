@@ -8,16 +8,19 @@ import { GrillaMes } from '../../components/GrillaMes.tsx';
 import { CALENDARIO, COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
+import { usePasos } from '../../hooks/usePasos.tsx';
 import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import type { ClaveDia } from '../../types/habito.ts';
 import { claveDe, desdeClave, diasDelMes, fechaLarga, nombreMes } from '../../utils/fechas.ts';
 import { conteoDelDia, inicioHabito, listaDelDia, type FilaDia } from '../../utils/listaDia.ts';
 import { rutaDeHabito } from '../../utils/habitoPropio.ts';
+import { miles } from '../../utils/textos.ts';
 
 const TEXTO_ESTADO = { hecho: 'hecho', falta: 'no hecho', vacio: 'sin marcar' } as const;
 
 export default function CalendarioScreen() {
   const { estado, error, datos, hoy, alternar, reintentar } = useHabitos();
+  const pasos = usePasos();
   const faltaPerfil = useRequierePerfil();
   const f = desdeClave(hoy);
   const [mes, setMes] = useState({ anio: f.getFullYear(), mes0: f.getMonth() });
@@ -80,6 +83,7 @@ export default function CalendarioScreen() {
   if (faltaPerfil) return <Aviso cargando titulo="Preparando tu inicio…" />;
 
   const titulo = nombreMes(mes.anio, mes.mes0);
+  const pasosDia = pasos.pasosDe(elegido);
 
   return (
     <FlatList
@@ -108,6 +112,11 @@ export default function CalendarioScreen() {
             </View>
           </View>
           <Text style={s.subtitulo} accessibilityRole="header">{fechaLarga(elegido)}{elegido === hoy ? ' · hoy' : ''}</Text>
+          {pasos.hayPasos || pasosDia > 0 ? (
+            <Text style={s.pasos}>
+              {pasosDia > 0 ? `${miles(pasosDia)} pasos ${elegido === hoy ? 'hoy' : 'ese día'}` : elegido > hoy ? '' : 'Sin pasos contados ese día'}
+            </Text>
+          ) : null}
         </View>
       }
       ListEmptyComponent={<Text style={s.textoLeyenda}>Todavía no tienes hábitos.</Text>}
@@ -131,5 +140,6 @@ const s = StyleSheet.create({
   lleno: { backgroundColor: COLORES.brasa },
   parcial: { borderWidth: 1.5, borderColor: COLORES.brasa, marginLeft: ESPACIO.s },
   textoLeyenda: { ...TIPO.leyenda, color: COLORES.secundario },
+  pasos: { ...TIPO.cuerpo, color: COLORES.secundario, marginTop: -ESPACIO.s },
   subtitulo: { ...TIPO.subtitulo, color: COLORES.texto, marginTop: ESPACIO.s },
 });

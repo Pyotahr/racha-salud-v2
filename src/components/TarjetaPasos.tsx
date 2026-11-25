@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { COLORES, ESPACIO, RADIO, TIPO } from '../constants/tema.ts';
-import type { EstadoPodometro } from '../hooks/usePasos.ts';
+import type { EstadoPodometro } from '../hooks/usePasos.tsx';
 import { BotonPrincipal } from './BotonPrincipal.tsx';
 import { Text } from './Texto.tsx';
 
@@ -18,7 +18,7 @@ function TarjetaPasosBase({ estado, pedirPermiso }: Props) {
       <Text style={s.titulo}>Contar tus pasos</Text>
       {estado === 'sin-preguntar' ? (
         <>
-          <Text style={s.texto}>Con tu permiso, el contador de pasos del teléfono suma tus pasos mientras miras la pantalla Hoy. No usa el GPS ni corre en segundo plano.</Text>
+          <Text style={s.texto}>Con tu permiso, el contador de pasos del teléfono suma tus pasos de cada día mientras la app está abierta. No usa el GPS ni corre en segundo plano.</Text>
           <BotonPrincipal texto="Permitir contar pasos" onPress={pedirPermiso} />
         </>
       ) : (

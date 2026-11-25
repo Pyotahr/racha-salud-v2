@@ -24,7 +24,7 @@ export function Recordatorio({ habito }: { habito: Habito }) {
 
   const elegirHora = useCallback(() => {
     DateTimePickerAndroid.open({
-      value: fechaDeHora(hora), mode: 'time', is24Hour: true, title: 'Hora del recordatorio',
+      value: fechaDeHora(hora), mode: 'time', is24Hour: true,
       onChange: (e, fecha) => {
         if (e.type !== 'set' || !fecha) return;
         const nueva = horaDeFecha(fecha);

@@ -11,7 +11,7 @@ const icono = (nombre: NombreIcono) => function IconoTab({ color }: { color: Col
   return <Icono nombre={nombre} color={String(color)} />;
 };
 function Etiqueta({ color, children }: { color: ColorValue; children: string }) {
-  return <Text style={{ color, fontSize: TIPO.leyenda.fontSize }} maxFontSizeMultiplier={1.5} numberOfLines={1}>{children}</Text>;
+  return <Text style={{ color, fontSize: TIPO.leyenda.fontSize }} maxFontSizeMultiplier={1.4} numberOfLines={1} adjustsFontSizeToFit escalar={false}>{children}</Text>;
 }
 
 const ICONOS = { hoy: icono('hoy'), calendario: icono('calendario'), tienda: icono('tienda'), perfil: icono('perfil') };

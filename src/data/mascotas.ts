@@ -47,6 +47,12 @@ export function nivelDeConfianza(diasCumplidos: number): number {
   return nivel;
 }
 
+/** Días cumplidos que faltan para el siguiente nivel; null si ya está en el máximo. */
+export function diasParaSiguiente(diasCumplidos: number): number | null {
+  const siguiente = UMBRALES_CONFIANZA.find(u => u > diasCumplidos);
+  return siguiente === undefined ? null : siguiente - diasCumplidos;
+}
+
 /** Nivel 0-1: tranquilo · 2-3: atento · 4-5: contento. El nivel 5 suma el accesorio. */
 export function poseDeNivel(nivel: number): Pose {
   if (nivel >= 4) return 'contento';

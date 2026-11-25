@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dibujoMascota, etiquetaMascota, MASCOTAS, NIVEL_MAX, nivelDeConfianza, ORDEN_MASCOTAS, poseDeNivel, type Forma } from './mascotas.ts';
+import { diasParaSiguiente, dibujoMascota, etiquetaMascota, MASCOTAS, NIVEL_MAX, nivelDeConfianza, ORDEN_MASCOTAS, poseDeNivel, type Forma } from './mascotas.ts';
 
 const contar = (f: readonly Forma[]): number => f.reduce((n, x) => n + (x.t === 'g' ? contar(x.hijos) : 1), 0);
 
@@ -32,4 +32,11 @@ test('las 3 mascotas tienen precio y etiqueta para TalkBack', () => {
     assert.ok(MASCOTAS[id].precio > 0);
     assert.match(etiquetaMascota(id, 3), /Confianza 3 de 5\.$/);
   }
+});
+
+test('días que faltan para el siguiente nivel de confianza', () => {
+  assert.equal(diasParaSiguiente(0), 3);
+  assert.equal(diasParaSiguiente(1), 2);
+  assert.equal(diasParaSiguiente(3), 4);
+  assert.equal(diasParaSiguiente(30), null);
 });

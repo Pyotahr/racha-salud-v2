@@ -12,7 +12,7 @@ import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constant
 import { AVISO_MEDICO, AVISO_PREPRINT, CONDICION_POR_ID, META_CONVERSAR, RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { REFERENCIA_POR_ID } from '../../data/referencias.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
-import { usePermisoPasos } from '../../hooks/usePasos.ts';
+import { usePasos } from '../../hooks/usePasos.tsx';
 import { useTema } from '../../hooks/useTema.tsx';
 
 /**
@@ -29,7 +29,7 @@ export default function FichaScreen() {
   const rec = RECOMENDACION_POR_ID.get(id ?? '');
   const habito = rec ? datos.habitos.find(h => h.origen === rec.id) : undefined;
   // El permiso de pasos se pide aquí, justo al agregar un hábito de pasos (prueba en el teléfono).
-  const pasosPermiso = usePermisoPasos(rec?.unidad === 'pasos' && !!habito);
+  const pasosPermiso = usePasos();
 
   const abrirEstudio = useCallback((url: string) => {
     setErrorEnlace(null);

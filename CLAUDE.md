@@ -5,7 +5,7 @@ Leer primero `docs/estado/00_INDICE.md` y el resumen de la fase anterior. Prompt
 ## Eficiencia y calor (obligatorio, sección 6 del prompt)
 1. Pantalla: negro real `#000000`; sin animaciones continuas, fondos animados ni desenfoques; transiciones cortas (≤ 200 ms) con native driver; degradados estáticos; SVG pequeños.
 2. Red **solo** para iniciar sesión y sincronizar, agrupado: un documento por usuario al abrir, al pasar a segundo plano y a lo más cada 60 s si hubo cambios. Nada de analítica, `fetch` sueltos ni consultas por toque. Los papers se abren en el navegador al tocarlos.
-3. Sensores: podómetro solo con Hoy visible y la app en primer plano; sin GPS ni acelerómetro crudo.
+3. Sensores: podómetro solo con la app en primer plano (cualquier pantalla) y si hay un hábito de pasos; sin GPS ni acelerómetro crudo. Ver DECISIONES (pasos por día).
 4. Segundo plano: nada corre; los recordatorios son notificaciones locales programadas.
 5. Hilo de JS: nada > 16 ms; lógica pura O(log n) por toque; catálogo estático; `useMemo` para derivados (rachas, puntos, lista del día, recomendaciones); `React.memo` en filas y celdas; `useCallback` en manejadores; valor del contexto memoizado.
 6. `FlatList` + `keyExtractor` para listas que crecen; `map` para la grilla de 42 celdas (key `AAAA-MM-DD`).

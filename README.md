@@ -66,7 +66,8 @@ npx eas-cli@latest build -p android --profile preview
 - Un día desmarcado en un teléfono vuelve a aparecer si otro teléfono lo tenía marcado (la unión de marcas no sabe de desmarcados).
 - En Android, el podómetro cuenta desde que se abre Hoy: no hay historial del día.
 - Si se cierra sesión y se entra con otra cuenta en el mismo teléfono, los datos locales se unen con la cuenta nueva. Para separarlas, usa antes "Borrar mi cuenta y mis datos" en Perfil.
-- Los recordatorios son inexactos (pueden llegar unos minutos tarde): así no se pide el permiso de alarma exacta.
+- Los recordatorios son inexactos: Android los entrega dentro de una ventana de hasta 1 hora después de la hora elegida (medido con `dumpsys alarm`). Así no se pide el permiso de alarma exacta.
+- Los pasos se cuentan solo con la app abierta (en cualquier pantalla): Android no entrega el historial del día a expo-sensors. Lo caminado con la app cerrada no aparece.
 - Los 50 estudios del catálogo son preprints sin revisión de pares; la app lo avisa en cada ficha.
 - La medición del toque en el PC usa Node sin JIT, una aproximación a Hermes. La cifra que vale es la del teléfono.
 - Solo Android. No se probó en iOS.

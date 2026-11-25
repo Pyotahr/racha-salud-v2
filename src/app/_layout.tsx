@@ -1,9 +1,11 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { FondoBarraEstado } from '../components/FondoBarraEstado.tsx';
 import { COLORES } from '../constants/tema.ts';
 import { CuentaProvider } from '../hooks/useCuenta.tsx';
 import { HabitosProvider } from '../hooks/useHabitos.tsx';
 import { LetraProvider } from '../hooks/useLetra.tsx';
+import { PasosProvider } from '../hooks/usePasos.tsx';
 import { TemaProvider } from '../hooks/useTema.tsx';
 
 /**
@@ -15,6 +17,7 @@ export default function Layout() {
   return (
     <LetraProvider>
       <HabitosProvider>
+        <PasosProvider>
         <CuentaProvider>
           <TemaProvider>
             <StatusBar style="light" />
@@ -26,8 +29,10 @@ export default function Layout() {
               <Stack.Screen name="nuevo" />
               <Stack.Screen name="habito/[id]" />
             </Stack>
+            <FondoBarraEstado />
           </TemaProvider>
         </CuentaProvider>
+        </PasosProvider>
       </HabitosProvider>
     </LetraProvider>
   );

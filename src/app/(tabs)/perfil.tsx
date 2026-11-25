@@ -23,7 +23,7 @@ const TEXTO_NUBE: Record<EstadoNube, string> = {
   'sin-cuenta': 'Sin cuenta: todo queda en este teléfono.',
   sincronizando: 'Sincronizando…',
   'al-dia': 'Respaldo al día.',
-  pendiente: 'Hay cambios por subir (se suben solos).',
+  pendiente: 'Cambios por subir.',
   error: 'No se pudo sincronizar.',
 };
 
@@ -86,8 +86,9 @@ export default function PerfilScreen() {
           <>
             <Text style={s.cuerpo}>{sesion.correo}</Text>
             <Text style={s.secundario} accessibilityLiveRegion="polite">{TEXTO_NUBE[estadoNube]}{mensajeNube ? ` ${mensajeNube}` : ''}</Text>
-            {estadoNube === 'error' || estadoNube === 'pendiente'
-              ? <BotonPrincipal texto="Sincronizar ahora" secundario onPress={sincronizarAhora} /> : null}
+            {/* Siempre visible: si aparecía y desaparecía con el estado, la pantalla saltaba y el siguiente
+                toque caía en otra opción (QA en el teléfono, hallazgo 6). */}
+            <BotonPrincipal texto="Sincronizar ahora" secundario onPress={sincronizarAhora} />
             <BotonPrincipal texto="Cerrar sesión" secundario onPress={salir} />
           </>
         ) : (
@@ -111,6 +112,7 @@ export default function PerfilScreen() {
       </Seccion>
 
       <Seccion titulo="Meta semanal">
+        <Text style={s.secundario}>Es la meta de tus hábitos propios y la sugerencia al crearlos. Los hábitos recomendados siguen la frecuencia de su estudio (la ves en su ficha).</Text>
         <View style={s.lista}>
           {METAS.map(n => (
             <TarjetaOpcion key={n} id={String(n)} rol="radio" texto={`${n} días`} seleccionada={perfil.metaSemanal === n} onPress={elegirMeta} />

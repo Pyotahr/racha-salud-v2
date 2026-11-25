@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Texto.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import { BotonAtras } from '../components/BotonAtras.tsx';
 import { BotonPrincipal } from '../components/BotonPrincipal.tsx';
 import { FilaRecomendacion } from '../components/FilaRecomendacion.tsx';
 import { COLORES, ESPACIO, MARGEN, TIPO } from '../constants/tema.ts';
-import { CONDICION_POR_ID } from '../data/catalogo.ts';
+import { CATALOGO, CONDICION_POR_ID } from '../data/catalogo.ts';
 import { useHabitos } from '../hooks/useHabitos.tsx';
 import type { HabitoRecomendado } from '../types/catalogo.ts';
 import { recomendar } from '../utils/recomendaciones.ts';
@@ -18,7 +18,9 @@ export default function ExplorarScreen() {
   const insets = useSafeAreaInsets();
   const condiciones = datos.perfil?.condiciones;
   // Derivados: recomendar() además cachea por combinación de condiciones.
-  const lista = useMemo(() => recomendar(condiciones ?? []), [condiciones]);
+  const [todos, setTodos] = useState(false);
+  // "Todos": el catálogo completo, para quien no declaró condición o quiere mirar otros (QA, hallazgo 4).
+  const lista = useMemo(() => (todos ? CATALOGO : recomendar(condiciones ?? [])), [todos, condiciones]);
   const enRutina = useMemo(() => new Set(datos.habitos.map(h => h.origen)), [datos.habitos]);
   const abrir = useCallback((id: string) => router.push(`/ficha/${id}`), []);
   const irANuevo = useCallback(() => router.push('/nuevo'), []);
@@ -41,7 +43,12 @@ export default function ExplorarScreen() {
         <View style={s.cabecera}>
           <BotonAtras />
           <Text style={s.titulo} accessibilityRole="header">Hábitos para ti</Text>
-          <Text style={s.secundario}>Según lo que elegiste: {nombres || 'sin condición'}. Puedes cambiarlo en Perfil.</Text>
+          <Text style={s.secundario}>
+            {todos ? `Todos los hábitos del catálogo (${CATALOGO.length}). Cada ficha dice para qué condición es.`
+              : `Según lo que elegiste: ${nombres || 'sin condición'}. Puedes cambiarlo en Perfil.`}
+          </Text>
+          <BotonPrincipal texto={todos ? 'Ver solo los hábitos para mí' : `Ver todos los hábitos (${CATALOGO.length})`} secundario
+            onPress={() => setTodos(t => !t)} />
           <BotonPrincipal texto="Crear mi propio hábito" secundario onPress={irANuevo} />
         </View>
       }

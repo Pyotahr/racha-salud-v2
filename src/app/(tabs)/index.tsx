@@ -9,9 +9,9 @@ import { FilaHabito } from '../../components/FilaHabito.tsx';
 import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
-import { MASCOTAS, NIVEL_MAX, nivelDeConfianza, TEXTO_POSE, poseDeNivel } from '../../data/mascotas.ts';
+import { diasParaSiguiente, MASCOTAS, NIVEL_MAX, nivelDeConfianza, TEXTO_POSE, poseDeNivel } from '../../data/mascotas.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
-import { usePasos } from '../../hooks/usePasos.ts';
+import { usePasos } from '../../hooks/usePasos.tsx';
 import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import { useResumenes } from '../../hooks/useResumenes.ts';
 import { useSemana } from '../../hooks/useSemana.ts';
@@ -34,8 +34,9 @@ export default function HoyScreen() {
   // Para el "+10": el último hábito marcado en esta visita (se monta una vez por marca).
   const [recien, setRecien] = useState<{ id: string; n: number } | null>(null);
 
-  const hayPasos = useMemo(() => datos.habitos.some(esDePasos), [datos.habitos]);
-  const podometro = usePasos(hayPasos);
+  const podometro = usePasos();
+  const { hayPasos } = podometro;
+  const pasosHoy = podometro.pasosDe(hoy);
 
   // Sin datos.marcas en las dependencias: el manejador queda estable y React.memo deja quietas las otras filas.
   const onAlternar = useCallback((id: string) => {
@@ -58,20 +59,22 @@ export default function HoyScreen() {
   );
   const activa = datos.mascota.activa;
   const nivel = activa ? nivelDeConfianza(datos.mascota.confianza[activa] ?? 0) : 0;
+  // Cuánto falta para el siguiente nivel (QA, hallazgo 11: "confianza 0 de 5" no decía cuánto faltaba).
+  const faltan = activa ? diasParaSiguiente(datos.mascota.confianza[activa] ?? 0) : null;
 
   const renderItem = useCallback(({ item }: { item: Habito }) => {
     const hecho = estaMarcado(datos.marcas[item.id] ?? [], hoy);
     const sem = semanas[item.id];
     const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : 'Hábito propio';
     const lineas = [sem ? `${sem.hechos} de ${sem.meta} esta semana` : '',
-      esDePasos(item) && podometro.estado === 'listo' ? `${miles(podometro.pasos)} pasos desde que abriste Hoy` : ''];
+      esDePasos(item) && podometro.estado === 'listo' ? `${miles(pasosHoy)} pasos hoy` : ''];
     return (
       <FilaHabito id={item.id} nombre={item.nombre} meta={meta} estado={hecho ? 'hecho' : 'vacio'} editable
         etiqueta={`${item.nombre}, ${hecho ? 'hecho hoy. Toca para desmarcar' : 'pendiente. Toca para marcar hecho'}`}
         onAlternar={onAlternar} onAbrir={onAbrir}
         detalle={lineas.filter(Boolean).join(SALTO)} masDiez={recien?.id === item.id && hecho ? recien.n : undefined} />
     );
-  }, [datos.marcas, hoy, semanas, podometro.estado, podometro.pasos, recien, onAlternar, onAbrir]);
+  }, [datos.marcas, hoy, semanas, podometro.estado, pasosHoy, recien, onAlternar, onAbrir]);
 
   if (estado === 'cargando') return <Aviso cargando titulo="Recuperando tus hábitos…" />;
   if (estado === 'error') {
@@ -94,15 +97,19 @@ export default function HoyScreen() {
           {/* La racha (brasa) y la mascota son lo único grande (reglas de la F2). */}
           <View style={s.heroe}>
             {activa ? <DibujoMascota id={activa} nivel={nivel} acento={p.acento} tam={112} /> : null}
-            <View style={s.heroeDatos} accessible accessibilityLabel={`${mejorRacha} ${mejorRacha === 1 ? 'día seguido' : 'días seguidos'}. ${puntos} puntos`}>
+            <View style={s.heroeDatos} accessible accessibilityLabel={`${mejorRacha} ${mejorRacha === 1 ? 'día seguido' : 'días seguidos'}. ${puntos} puntos${hayPasos && podometro.estado === 'listo' ? `. ${pasosHoy} pasos hoy` : ''}`}>
               <Text style={s.cifra}>{mejorRacha}</Text>
               <Text style={s.cifraEt}>{mejorRacha === 1 ? 'día seguido' : 'días seguidos'}</Text>
               <Text style={s.puntos}><Text style={s.tabular}>{miles(puntos)}</Text> puntos</Text>
+              {hayPasos && podometro.estado === 'listo' ? (
+                <Text style={s.puntos}><Text style={s.tabular}>{miles(pasosHoy)}</Text> pasos hoy</Text>
+              ) : null}
             </View>
           </View>
           {activa ? (
             <Text style={s.secundario}>
               Tu {MASCOTAS[activa].nombre.toLowerCase()} está {TEXTO_POSE[poseDeNivel(nivel)]} · confianza {nivel} de {NIVEL_MAX}
+              {faltan !== null ? ` · ${faltan === 1 ? 'falta 1 día cumplido' : `faltan ${faltan} días cumplidos`} para subir` : ''}
             </Text>
           ) : null}
           {total > 0 ? (

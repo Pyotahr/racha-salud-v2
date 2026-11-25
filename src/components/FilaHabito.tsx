@@ -42,7 +42,8 @@ function FilaHabitoBase({ id, nombre, meta, estado, etiqueta, editable, onAltern
         accessibilityLabel={etiqueta}
         hitSlop={4}
         style={({ pressed }) => [s.marca, pressed && { opacity: 0.7 }]}>
-        <View style={[s.circulo, estado === 'hecho' ? s.hecho : estado === 'falta' ? s.falta : s.vacio]}>
+        {/* No editable (día futuro o antes de agregar el hábito): apagado, para que no parezca tocable (QA, hallazgo 8). */}
+        <View style={[s.circulo, estado === 'hecho' ? s.hecho : estado === 'falta' ? s.falta : s.vacio, !editable && s.apagado]}>
           {estado === 'hecho' ? <Icono nombre="visto" color={COLORES.sobreBrasa} tam={22} /> : null}
           {estado === 'falta' ? <Icono nombre="equis" color={COLORES.faltaApagada} tam={18} /> : null}
         </View>
@@ -56,8 +57,8 @@ function FilaHabitoBase({ id, nombre, meta, estado, etiqueta, editable, onAltern
         <Text style={s.nombre}>{nombre}</Text>
         {meta ? <Text style={s.meta}>{meta}</Text> : null}
         {detalle ? <Text style={s.detalle}>{detalle}</Text> : null}
-        {masDiez !== undefined ? <MasDiez key={masDiez} /> : null}
       </Pressable>
+      {masDiez !== undefined ? <MasDiez key={masDiez} /> : null}
     </View>
   );
 }
@@ -73,6 +74,7 @@ const s = StyleSheet.create({
   hecho: { backgroundColor: COLORES.brasa, borderColor: COLORES.brasa },
   falta: { borderColor: COLORES.faltaApagada },
   vacio: { borderColor: COLORES.secundario, borderWidth: 2.5 },
+  apagado: { borderColor: COLORES.borde, borderStyle: 'dashed', borderWidth: 2 },
   texto: { flex: 1, minHeight: TOQUE_MIN, justifyContent: 'center', paddingVertical: ESPACIO.s, gap: 2 },
   nombre: { ...TIPO.cuerpoFuerte, color: COLORES.texto },
   meta: { ...TIPO.secundario, color: COLORES.secundario },
