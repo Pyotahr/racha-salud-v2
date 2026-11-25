@@ -1,7 +1,8 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BotonAtras, volver } from '../../components/BotonAtras.tsx';
 import { Aviso } from '../../components/Aviso.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
 import { Recordatorio } from '../../components/Recordatorio.tsx';
@@ -24,7 +25,6 @@ export default function FichaScreen() {
   const [quitando, setQuitando] = useState(false);
   const rec = RECOMENDACION_POR_ID.get(id ?? '');
 
-  const volver = useCallback(() => (router.canGoBack() ? router.back() : router.navigate('/')), []);
   const abrirEstudio = useCallback((url: string) => {
     setErrorEnlace(null);
     Linking.openURL(url).catch(() => setErrorEnlace('No se pudo abrir el enlace. Revisa que tengas un navegador.'));
@@ -41,9 +41,7 @@ export default function FichaScreen() {
   return (
     <View style={s.pantalla}>
       <ScrollView contentContainerStyle={[s.contenido, { paddingTop: insets.top + ESPACIO.s }]}>
-        <Pressable onPress={volver} accessibilityRole="button" accessibilityLabel="Volver" style={s.atras}>
-          <Text style={s.flecha} maxFontSizeMultiplier={1.4}>‹</Text>
-        </Pressable>
+        <BotonAtras />
         <Text style={s.chip}>{cond}</Text>
         <Text style={s.titulo} accessibilityRole="header">{rec.nombre}</Text>
         <Text style={[s.cuerpo, conversar && { color: COLORES.brasa }]}>{conversar ? META_CONVERSAR : rec.meta}</Text>
@@ -139,9 +137,6 @@ export default function FichaScreen() {
 const s = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: COLORES.fondo },
   contenido: { padding: MARGEN, gap: ESPACIO.m, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  atras: { width: TOQUE_MIN, height: TOQUE_MIN, borderRadius: TOQUE_MIN / 2, backgroundColor: COLORES.tarjeta,
-    alignItems: 'center', justifyContent: 'center' },
-  flecha: { ...TIPO.titulo, color: COLORES.texto, marginTop: -4 },
   chip: { ...TIPO.leyenda, color: COLORES.secundario },
   titulo: { ...TIPO.titulo, color: COLORES.texto },
   cuerpo: { ...TIPO.cuerpo, color: COLORES.texto },

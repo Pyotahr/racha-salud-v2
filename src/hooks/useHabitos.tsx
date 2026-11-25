@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { COLORES_HABITO, type TemaId } from '../constants/tema.ts';
+import { COLORES_HABITO } from '../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../data/catalogo.ts';
 import type { MascotaId } from '../data/mascotas.ts';
 import { borrarDatos, cargarDatos, DATOS_VACIOS, guardarDatos } from '../services/almacen.ts';
 import { cancelarRecordatorio, permisoNotificaciones, programarRecordatorio } from '../services/notificaciones.ts';
+import { normalizarPerfil } from '../utils/perfil.ts';
 import type { ClaveDia, DatosHabitos, Habito, Perfil } from '../types/habito.ts';
 import { generarDemo } from '../utils/demo.ts';
 import { textoRecordatorio } from '../utils/textos.ts';
@@ -14,7 +15,7 @@ import { podarEliminados } from '../utils/sincronizacion.ts';
 import { agregarMuestra, estadisticas, type Estadisticas } from '../utils/medicion.ts';
 import { alternarDiaConPuntos, puntos as calcularPuntos } from '../utils/puntos.ts';
 import { resumir } from '../utils/rachas.ts';
-import { comprar as comprarItem, itemMascota, itemTema, posee, sumarConfianza } from '../utils/tienda.ts';
+import { comprar as comprarItem, itemMascota, posee, sumarConfianza, usar } from '../utils/tienda.ts';
 
 type Estado = 'cargando' | 'error' | 'listo';
 
@@ -32,11 +33,10 @@ export interface ContextoHabitos {
   cambiarPerfil: (cambios: Partial<Perfil>) => void;
   cambiarHabito: (id: string, cambios: Partial<Pick<Habito, 'metaSemanal' | 'recordatorio' | 'pasos' | 'nombre'>>) => void;
   eliminar: (id: string) => void;
-  alternar: (id: string, dia: ClaveDia) => void;
-  /** Devuelve null si se compró, o el motivo en español si no. */
-  comprar: (item: string) => string | null;
-  elegirTema: (id: TemaId) => void;
-  activarMascota: (id: MascotaId) => void;
+  /** Devuelve true si el toque marcó el día (false si lo desmarcó). */
+  alternar: (id: string, dia: ClaveDia) => boolean;
+  /** Pone en uso un tema o mascota; si no es suyo, lo compra y lo pone en uso. null si salió bien, o el motivo. */
+  obtener: (item: string) => string | null;
   leerToques: () => Estadisticas & { ultimo: number | null };
   cargarDemo: () => void;
   /** Borra los datos del teléfono (la nube la borra useCuenta). */
@@ -48,6 +48,9 @@ export interface ContextoHabitos {
 
 const Contexto = createContext<ContextoHabitos | null>(null);
 const ESPERA_GUARDADO = 400;
+
+/** Agrega un hábito con su lista de marcas vacía. */
+const conHabito = (d: DatosHabitos, h: Habito): DatosHabitos => ({ ...d, habitos: [...d.habitos, h], marcas: { ...d.marcas, [h.id]: [] } });
 
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -146,7 +149,7 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
   const agregar = useCallback((origen: string) => {
     setDatos(d => {
       const h = nuevoHabito(d, origen, 0);
-      return h ? { ...d, habitos: [...d.habitos, h], marcas: { ...d.marcas, [h.id]: [] } } : d;
+      return h ? conHabito(d, h) : d;
     });
   }, []);
 
@@ -155,34 +158,29 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
       let d = d0;
       ids.forEach((id, i) => {
         const h = nuevoHabito(d, id, i);
-        if (h) d = { ...d, habitos: [...d.habitos, h], marcas: { ...d.marcas, [h.id]: [] } };
+        if (h) d = conHabito(d, h);
       });
       // La primera mascota es gratis (costo 0 en la compra).
       const r = comprarItem(d, itemMascota(mascota), claveDe(new Date()), true);
       if (r.ok) d = r.datos;
-      return tocarDocumento(d, { perfil, mascota: { ...d.mascota, activa: mascota } });
+      return tocarDocumento(d, { perfil: normalizarPerfil(perfil), mascota: { ...d.mascota, activa: mascota } });
     });
   }, []);
 
   const cambiarPerfil = useCallback((cambios: Partial<Perfil>) => {
-    setDatos(d => (d.perfil ? tocarDocumento(d, { perfil: { ...d.perfil, ...cambios } }) : d));
+    setDatos(d => (d.perfil ? tocarDocumento(d, { perfil: normalizarPerfil({ ...d.perfil, ...cambios }) }) : d));
   }, []);
 
   const cambiarHabito = useCallback((id: string, cambios: Partial<Pick<Habito, 'metaSemanal' | 'recordatorio' | 'pasos' | 'nombre'>>) => {
     setDatos(d => ({
       ...d,
-      habitos: d.habitos.map(h => {
-        if (h.id !== id) return h;
-        const n: Habito = { ...h, ...cambios, actualizado: Date.now() };
-        // Quitar un campo opcional: se borra la clave (Firestore no guarda undefined).
-        for (const k of Object.keys(cambios) as (keyof typeof cambios)[]) if (cambios[k] === undefined) delete n[k];
-        return n;
-      }),
+      // Un campo en undefined (p. ej. quitar el recordatorio) no se guarda: JSON y Firestore (ignoreUndefinedProperties) lo omiten.
+      habitos: d.habitos.map(h => (h.id === id ? { ...h, ...cambios, actualizado: Date.now() } : h)),
     }));
   }, []);
 
+  // El recordatorio del hábito lo cancela el reconciliador de más abajo (único dueño de las notificaciones).
   const eliminar = useCallback((id: string) => {
-    cancelarRecordatorio(id).catch(() => setError('No se pudo cancelar el recordatorio de ese hábito'));
     setDatos(d => {
       const { [id]: _quitado, ...marcas } = d.marcas;
       return { ...d, habitos: d.habitos.filter(h => h.id !== id), marcas, eliminados: podarEliminados({ ...d.eliminados, [id]: Date.now() }) };
@@ -198,6 +196,8 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
   const alternar = useCallback((id: string, dia: ClaveDia) => {
     // Mide la lógica pura del toque: alternar el día, el resumen de cada hábito y los puntos.
     // El tiempo hasta que se ve lo limita el refresco (16,7 ms a 60 Hz) y se reporta aparte.
+    // Las marcas nuevas se calculan una vez y se reutilizan en el estado; el resumen y los puntos medidos
+    // dejan su resultado en las cachés (WeakMap por arreglo), así los useMemo de después solo lo leen.
     const d0 = datosRef.current;
     const t0 = performance.now();
     const previas = d0.marcas[id] ?? [];
@@ -207,32 +207,34 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
     calcularPuntos({ ...d0, marcas: { ...d0.marcas, [id]: nuevas } });
     toques.current = agregarMuestra(toques.current, performance.now() - t0);
     const marca = !estaMarcado(previas, dia);
-    setDatos(d => ({
-      ...d,
-      marcas: { ...d.marcas, [id]: alternarDiaConPuntos(d.marcas[id] ?? [], dia) },
-      // Cumplir hoy le suma un día de confianza a la mascota activa (una vez por día; nunca resta).
-      mascota: marca && dia === hoy ? sumarConfianza(d.mascota, hoy) : d.mascota,
-    }));
+    setDatos(d => {
+      const actuales = d.marcas[id] ?? [];
+      return {
+        ...d,
+        marcas: { ...d.marcas, [id]: actuales === previas ? nuevas : alternarDiaConPuntos(actuales, dia) },
+        // Cumplir hoy le suma un día de confianza a la mascota activa (una vez por día; nunca resta).
+        mascota: marca && dia === hoy ? sumarConfianza(d.mascota, hoy) : d.mascota,
+      };
+    });
+    datosRef.current = { ...d0, marcas: { ...d0.marcas, [id]: nuevas } };
+    return marca;
   }, [hoy]);
 
-  const comprar = useCallback((item: string): string | null => {
-    const r = comprarItem(datosRef.current, item, claveDe(new Date()));
+  const obtener = useCallback((item: string): string | null => {
+    const paso = (d: DatosHabitos) => {
+      if (posee(d, item)) return { ok: true as const, datos: usar(d, item) };
+      const r = comprarItem(d, item, claveDe(new Date()));
+      return r.ok ? { ok: true as const, datos: usar(r.datos, item) } : r;
+    };
+    const r = paso(datosRef.current);
     if (!r.ok) return r.motivo;
     // La referencia se adelanta al dibujo: una segunda compra rápida ya ve este gasto y no informa un éxito falso.
     datosRef.current = r.datos;
     setDatos(d => {
-      const r2 = comprarItem(d, item, claveDe(new Date()));
+      const r2 = paso(d);
       return r2.ok ? tocarDocumento(r2.datos, {}) : d;
     });
     return null;
-  }, []);
-
-  const elegirTema = useCallback((tema: TemaId) => {
-    setDatos(d => (posee(d, itemTema(tema)) ? tocarDocumento(d, { tema }) : d));
-  }, []);
-
-  const activarMascota = useCallback((id: MascotaId) => {
-    setDatos(d => (posee(d, itemMascota(id)) ? tocarDocumento(d, { mascota: { ...d.mascota, activa: id } }) : d));
   }, []);
 
   // Solo para medir (Perfil lo ofrece sin cuenta). Los hábitos reemplazados quedan con lápida para que no vuelvan.
@@ -259,31 +261,40 @@ export function HabitosProvider({ children }: { children: ReactNode }) {
 
   // Los recordatorios son del teléfono: al bajar hábitos de la nube (otro teléfono) o al borrar uno allá,
   // se reprograman o cancelan aquí. Solo corre cuando cambia la firma (id, hora y nombre), no en cada toque.
+  // Este efecto es el único que programa o cancela (la ficha solo guarda la hora). Solo toca lo que cambió.
   const firma = useMemo(
-    () => JSON.stringify(datos.habitos.filter(h => h.recordatorio).map(h => [h.id, h.recordatorio ?? '', h.nombre])),
+    () => datos.habitos.filter(h => h.recordatorio).map(h => `${h.id}=${h.recordatorio}=${h.nombre}`).sort().join(';'),
     [datos.habitos],
   );
-  const programados = useRef<ReadonlySet<string>>(new Set());
+  const programados = useRef<ReadonlyMap<string, string>>(new Map());
   useEffect(() => {
     if (estado !== 'listo') return;
     let vigente = true;
-    const lista = JSON.parse(firma) as [string, string, string][];
-    const ids = new Set(lista.map(([id]) => id));
+    const deseados = new Map(datos.habitos.filter(h => h.recordatorio).map(h => [h.id, `${h.recordatorio}=${h.nombre}`]));
+    const previos = programados.current;
     (async () => {
-      for (const id of programados.current) if (!ids.has(id)) await cancelarRecordatorio(id);
-      if (lista.length && (await permisoNotificaciones()) === 'concedido') {
-        for (const [id, hora, nombre] of lista) if (vigente) await programarRecordatorio(id, hora, textoRecordatorio(nombre));
+      await Promise.all([...previos.keys()].filter(id => !deseados.has(id)).map(cancelarRecordatorio));
+      const cambiados = [...deseados].filter(([id, v]) => previos.get(id) !== v);
+      const listos = new Map([...previos].filter(([id]) => deseados.has(id)));
+      if (cambiados.length && (await permisoNotificaciones()) === 'concedido') {
+        await Promise.all(cambiados.map(([id, v]) => {
+          const [hora, ...nombre] = v.split('=');
+          listos.set(id, v);
+          return programarRecordatorio(id, hora, textoRecordatorio(nombre.join('=')));
+        }));
       }
-      if (vigente) programados.current = ids;
+      if (vigente) programados.current = listos;
     })().catch(() => { if (vigente) setError('No se pudieron programar los recordatorios'); });
     return () => { vigente = false; };
+    // `firma` resume lo que importa de datos.habitos: el efecto no corre en cada toque.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firma, estado]);
 
   const valor = useMemo<ContextoHabitos>(() => ({
     estado, error, datos, hoy, puntos, msCarga, agregar, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
-    alternar, comprar, elegirTema, activarMascota, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar,
+    alternar, obtener, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar,
   }), [estado, error, datos, hoy, puntos, msCarga, agregar, completarOnboarding, cambiarPerfil, cambiarHabito, eliminar,
-    alternar, comprar, elegirTema, activarMascota, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar]);
+    alternar, obtener, leerToques, cargarDemo, borrarLocal, reemplazar, reintentar]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

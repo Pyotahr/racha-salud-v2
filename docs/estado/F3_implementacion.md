@@ -1,4 +1,4 @@
-# F3 · Implementación (25-11-2026): en curso
+# F3 · Implementación (25-11-2026): terminada en código
 
 ## 3a · Datos v3, puntos y lista del día: terminada
 - `src/types/habito.ts`: modelo v3 (sección 4.1) + `eliminados`, `perfil.subirCondicion`, `mascota.ultimo` (ver DECISIONES).
@@ -52,3 +52,10 @@
 - "Datos y medición" en Perfil: lectura al abrir, último toque, mediana y p95, subida a la nube, marcas, datos de prueba.
 - Rendimiento: `rendimientoV3.test.ts`; puntos con caché + `alternarDiaConPuntos`. Sin JIT 316 / 515 µs (antes 1.056 / 1.484). Ver DECISIONES.
 - La vista web para revisar pantallas no se abrió (el inicio del servidor fue rechazado en la ejecución automática).
+
+## Cierre
+- `/code-review`: 10 hallazgos, todos corregidos (meta del estudio al agregar, lápidas podadas a 200, documento ilegible no se pisa, confirmar antes de quitar un hábito o cargar datos de prueba, bloqueo de subidas al borrar la cuenta, calendario que sigue a hoy).
+- `/simplify`: `alternar` reutiliza las marcas nuevas y devuelve si marcó (filas memoizadas estables); el reconciliador de `useHabitos` es el único que programa recordatorios y solo toca los que cambian; `normalizarPerfil` aplica el consentimiento en un lugar; `obtener` usa o compra en una sola actualización; dependencias más finas en `useResumenes`, `useSemana` y Calendario; `BotonAtras` compartido; las claves viejas se borran una vez.
+- Saltado a propósito: hoja de estilos compartida (tarjeta, enlace, campo) y una "puerta" común para cargando y error: es solo estética y tocaría todas las pantallas un día antes de la F4.
+- `expo-doctor` 20/20, `tsc` y `expo lint` en verde, 81/81 pruebas, reglas 7/7 en el emulador, bundle Android 4,7 MB. Toque v2 sin JIT: 311 µs de mediana y 534 µs de p95.
+- Siguiente: F4 (APK y teléfono). Ver pendientes del usuario en `00_INDICE.md`.

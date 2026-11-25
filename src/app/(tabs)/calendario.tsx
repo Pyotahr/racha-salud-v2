@@ -40,14 +40,16 @@ export default function CalendarioScreen() {
   const siguiente = () => cambiarMes(1);
 
   // Derivados (useMemo): conteo de cada día del mes y la lista de tareas del día elegido.
+  // Solo hábitos y marcas: comprar, cambiar de tema o la confianza de la mascota no los recalculan.
+  const { habitos, marcas } = datos;
   const conteos = useMemo(() => {
     const r: Record<ClaveDia, { hechos: number; total: number }> = {};
-    for (const d of diasDelMes(mes.anio, mes.mes0)) r[d] = conteoDelDia(datos, d);
+    for (const d of diasDelMes(mes.anio, mes.mes0)) r[d] = conteoDelDia({ habitos, marcas }, d);
     return r;
-  }, [datos, mes]);
-  const lista = useMemo(() => listaDelDia(datos, elegido, hoy), [datos, elegido, hoy]);
+  }, [habitos, marcas, mes]);
+  const lista = useMemo(() => listaDelDia({ habitos, marcas }, elegido, hoy), [habitos, marcas, elegido, hoy]);
 
-  const onAlternar = useCallback((id: string) => alternar(id, elegido), [alternar, elegido]);
+  const onAlternar = useCallback((id: string) => { alternar(id, elegido); }, [alternar, elegido]);
   const onAbrir = useCallback((id: string) => {
     const origen = datos.habitos.find(h => h.id === id)?.origen;
     if (origen) router.push(`/ficha/${origen}`);

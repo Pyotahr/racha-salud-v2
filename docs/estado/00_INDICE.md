@@ -6,7 +6,7 @@
 - **Fase 0 · Preparación: terminada** (25-11-2026). Proyecto SDK 58 recortado, base de la v1 copiada, 37/37 pruebas, `eas.json` con APK. Detalle en `F0_preparacion.md`.
 - **Fase 1 · Contenido: terminada** (25-11-2026). `comoSeLogra` con página en los 29 hábitos; Iurchenko y Yfantidou confirmados. Detalle en `F1_contenido.md`.
 - **Fase 2 · Diseño: terminada** (25-11-2026, con visto bueno del usuario). Temas, mascotas SVG y bocetos en `docs/diseno/bocetos.html`. Detalle en `F2_diseno.md`.
-- **Fase 3 · Implementación: terminada en código** (25-11-2026). 3a a 3f con commit, revisión de código aplicada, `expo-doctor` 20/20. Falta probar en el teléfono (F4). Detalle en `F3_implementacion.md`.
+- **Fase 3 · Implementación: terminada en código** (25-11-2026). 3a a 3f con commit, revisión de código y `/simplify` aplicados, `expo-doctor` 20/20, 81/81 pruebas. Falta probar en el teléfono (F4). Detalle en `F3_implementacion.md`.
 - Plazo de entrega: **27-11-2026, 23:59**.
 
 ## Archivos clave
@@ -49,3 +49,4 @@
 | 25-11-2026 | F1 cierre | 77 % | 51 % | inicio no medido; reinicia en 33 min |
 | 25-11-2026 | F2 cierre | 89 % | 52 % | regla cambiada por el usuario: seguir hasta el 100 %; reinicia en 14 min |
 | 25-11-2026 | F3 inicio | 3 % | 53 % | ventana nueva; reinicia a las 08:00 |
+| 25-11-2026 | F3 cierre | 48 % | 59 % | 3a-3f, revisión y simplificación; reinicia a las 08:00 |

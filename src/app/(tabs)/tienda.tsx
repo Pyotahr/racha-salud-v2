@@ -8,6 +8,7 @@ import { useHabitos } from '../../hooks/useHabitos.tsx';
 import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import { useTema } from '../../hooks/useTema.tsx';
 import { PUNTOS_MARCA, PUNTOS_SEMANA } from '../../utils/puntos.ts';
+import { miles } from '../../utils/textos.ts';
 import { itemMascota, itemTema, posee } from '../../utils/tienda.ts';
 
 /**
@@ -15,34 +16,32 @@ import { itemMascota, itemTema, posee } from '../../utils/tienda.ts';
  * personas, sin castigos; la app funciona igual si la persona nunca entra aquí (Yfantidou 2021: premios con cautela).
  */
 export default function TiendaScreen() {
-  const { estado, datos, puntos, comprar, elegirTema, activarMascota } = useHabitos();
+  const { estado, error, datos, puntos, obtener, reintentar } = useHabitos();
   const p = useTema();
   const faltaPerfil = useRequierePerfil();
   const [mensaje, setMensaje] = useState<string | null>(null);
 
-  const tocarTema = useCallback((id: TemaId) => {
-    if (posee(datos, itemTema(id))) { elegirTema(id); setMensaje(`Tema ${TEMAS[id].nombre} en uso.`); return; }
-    const error = comprar(itemTema(id));
-    if (error) { setMensaje(error); return; }
-    elegirTema(id);
-    setMensaje(`Compraste el tema ${TEMAS[id].nombre}.`);
-  }, [datos, comprar, elegirTema]);
+  // Un solo camino: si es suyo lo usa; si no, lo compra y lo usa (en una sola actualización del estado).
+  const tocar = useCallback((item: string, enUso: string, comprado: string) => {
+    const yaEra = posee(datos, item);
+    const motivo = obtener(item);
+    setMensaje(motivo ?? (yaEra ? enUso : comprado));
+  }, [datos, obtener]);
+  const tocarTema = useCallback((id: TemaId) =>
+    tocar(itemTema(id), `Tema ${TEMAS[id].nombre} en uso.`, `Compraste el tema ${TEMAS[id].nombre}.`), [tocar]);
+  const tocarMascota = useCallback((id: MascotaId) =>
+    tocar(itemMascota(id), `${MASCOTAS[id].nombre} te acompaña en Hoy.`, `¡${MASCOTAS[id].nombre} llegó! Te acompaña en Hoy.`), [tocar]);
 
-  const tocarMascota = useCallback((id: MascotaId) => {
-    if (posee(datos, itemMascota(id))) { activarMascota(id); setMensaje(`${MASCOTAS[id].nombre} te acompaña en Hoy.`); return; }
-    const error = comprar(itemMascota(id));
-    if (error) { setMensaje(error); return; }
-    activarMascota(id);
-    setMensaje(`¡${MASCOTAS[id].nombre} llegó! Te acompaña en Hoy.`);
-  }, [datos, comprar, activarMascota]);
-
+  if (estado === 'error') {
+    return <Aviso tono="error" titulo="No pudimos leer tus datos" texto={error ?? undefined} accion="Reintentar" onAccion={reintentar} />;
+  }
   if (estado !== 'listo' || faltaPerfil) return <Aviso cargando titulo="Abriendo la tienda…" />;
 
   return (
     <ScrollView contentContainerStyle={s.contenido}>
       <Text style={s.titulo} accessibilityRole="header">Tienda</Text>
       <View style={s.saldo} accessible accessibilityLabel={`${puntos} puntos para canjear`}>
-        <Text style={s.cifra}>{puntos.toLocaleString('es-CL')}</Text>
+        <Text style={s.cifra}>{miles(puntos)}</Text>
         <Text style={s.cuerpo}>puntos para canjear</Text>
       </View>
       <Text style={s.secundario}>

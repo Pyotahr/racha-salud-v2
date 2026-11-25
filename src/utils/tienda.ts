@@ -35,6 +35,14 @@ export function comprar(datos: DatosHabitos, item: string, fecha: ClaveDia, grat
   return { ok: true, datos: { ...datos, compras: [...datos.compras, { item, costo, fecha }] } };
 }
 
+/** Pone en uso un ítem que ya es suyo (tema o mascota activa). */
+export function usar(datos: DatosHabitos, item: string): DatosHabitos {
+  const [tipo, id] = item.split(':');
+  if (tipo === 'tema') return { ...datos, tema: id as TemaId };
+  if (tipo === 'mascota') return { ...datos, mascota: { ...datos.mascota, activa: id as MascotaId } };
+  return datos;
+}
+
 /**
  * Suma un día de confianza a la mascota activa cuando se cumple un hábito hoy.
  * Un día cuenta una vez por mascota; desmarcar no resta (la confianza solo sube, nada de culpa).

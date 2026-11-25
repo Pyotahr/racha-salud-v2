@@ -25,7 +25,7 @@ const TEXTO_NUBE: Record<EstadoNube, string> = {
 };
 
 export default function PerfilScreen() {
-  const { estado, datos, msCarga, cambiarPerfil, leerToques, cargarDemo } = useHabitos();
+  const { estado, error, datos, msCarga, cambiarPerfil, leerToques, cargarDemo, reintentar } = useHabitos();
   const { sesion, estadoNube, mensajeNube, cerrarSesion, borrarCuentaYDatos, sincronizarAhora, leerSincronizaciones } = useCuenta();
   const p = useTema();
   const faltaPerfil = useRequierePerfil();
@@ -56,6 +56,9 @@ export default function PerfilScreen() {
     setClave('');
   }, [borrarCuentaYDatos, sesion, clave]);
 
+  if (estado === 'error') {
+    return <Aviso tono="error" titulo="No pudimos leer tus datos" texto={error ?? undefined} accion="Reintentar" onAccion={reintentar} />;
+  }
   if (estado !== 'listo' || faltaPerfil || !perfil) return <Aviso cargando titulo="Cargando tu perfil…" />;
 
   const t = medicion.toques;
@@ -90,10 +93,8 @@ export default function PerfilScreen() {
       <Seccion titulo="Tu condición (dato sensible)">
         <Text style={s.secundario}>Se usa solo para elegir recomendaciones. Se guarda en este teléfono{perfil.subirCondicion ? ' y en Firebase (Google Cloud)' : ''}.</Text>
         <TarjetaOpcion id="consentimiento" texto="Acepto que se use para elegir mis recomendaciones" seleccionada={perfil.consentimientoSalud}
-          onPress={() => cambiarPerfil(perfil.consentimientoSalud
-            // Retirar el consentimiento borra las condiciones sensibles y deja de subirlas.
-            ? { consentimientoSalud: false, subirCondicion: false, condiciones: perfil.condiciones.filter(c => c === 'general') }
-            : { consentimientoSalud: true })} />
+          // Retirar el consentimiento borra las condiciones sensibles y deja de subirlas (normalizarPerfil, en el hook).
+          onPress={() => cambiarPerfil({ consentimientoSalud: !perfil.consentimientoSalud })} />
         <TarjetaOpcion id="subir" texto="También guardarla en la nube" etiqueta="Si no, queda solo en este teléfono"
           seleccionada={perfil.subirCondicion} onPress={() => { if (perfil.consentimientoSalud) cambiarPerfil({ subirCondicion: !perfil.subirCondicion }); }} />
         {perfil.consentimientoSalud

@@ -45,7 +45,7 @@ export function Recordatorio({ habito }: { habito: Habito }) {
         <BotonPrincipal texto={activo ? 'Cambiar la hora' : 'Activar recordatorio'} secundario onPress={empezar} />
       )}
       {activo ? (
-        <Pressable onPress={() => { quitar().catch(() => undefined); }} accessibilityRole="button" style={s.enlace}>
+        <Pressable onPress={quitar} accessibilityRole="button" style={s.enlace}>
           <Text style={[s.textoEnlace, { color: p.acento }]}>Quitar recordatorio</Text>
         </Pressable>
       ) : null}

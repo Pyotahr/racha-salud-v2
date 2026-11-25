@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  cancelarRecordatorio, pedirPermisoNotificaciones, permisoNotificaciones, programarRecordatorio, type EstadoPermiso,
-} from '../services/notificaciones.ts';
+import { pedirPermisoNotificaciones, permisoNotificaciones, type EstadoPermiso } from '../services/notificaciones.ts';
 import type { Habito } from '../types/habito.ts';
-import { textoRecordatorio } from '../utils/textos.ts';
 import { useHabitos } from './useHabitos.tsx';
 
-
 /**
- * Recordatorio de un hábito. Las pantallas usan este hook; solo él toca `notificaciones.ts` (capas).
- * El permiso se pide la primera vez que se activa un recordatorio, después de explicar para qué sirve.
+ * Recordatorio de un hábito: pide el permiso (la primera vez, después de explicar para qué sirve) y guarda la hora.
+ * La notificación la programa o cancela el reconciliador de useHabitos, el único que toca notificaciones.ts.
  */
 export function useRecordatorio(habito: Habito) {
   const { cambiarHabito } = useHabitos();
@@ -28,31 +24,19 @@ export function useRecordatorio(habito: Habito) {
   const activar = useCallback(async (hora: string) => {
     setError(null);
     try {
-      let ok = permiso === 'concedido';
-      if (!ok) {
-        ok = await pedirPermisoNotificaciones();
-        setPermiso(ok ? 'concedido' : 'negado');
-      }
+      const ok = permiso === 'concedido' || (await pedirPermisoNotificaciones());
+      setPermiso(ok ? 'concedido' : 'negado');
       if (!ok) {
         setError('Sin permiso para avisos. Puedes activarlo en los ajustes del teléfono.');
         return;
       }
-      await programarRecordatorio(habito.id, hora, textoRecordatorio(habito.nombre));
       cambiarHabito(habito.id, { recordatorio: hora });
     } catch {
-      setError('No se pudo programar el recordatorio. Prueba de nuevo.');
+      setError('No se pudo pedir el permiso de avisos. Prueba de nuevo.');
     }
-  }, [permiso, habito.id, habito.nombre, cambiarHabito]);
+  }, [permiso, habito.id, cambiarHabito]);
 
-  const quitar = useCallback(async () => {
-    setError(null);
-    try {
-      await cancelarRecordatorio(habito.id);
-      cambiarHabito(habito.id, { recordatorio: undefined });
-    } catch {
-      setError('No se pudo quitar el recordatorio. Prueba de nuevo.');
-    }
-  }, [habito.id, cambiarHabito]);
+  const quitar = useCallback(() => cambiarHabito(habito.id, { recordatorio: undefined }), [habito.id, cambiarHabito]);
 
   return { permiso, error, activar, quitar };
 }

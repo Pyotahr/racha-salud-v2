@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BORDE, CALENDARIO, COLORES, TIPO } from '../constants/tema.ts';
 import { useTema } from '../hooks/useTema.tsx';
@@ -25,9 +25,13 @@ interface Props {
  */
 function GrillaMesBase({ anio, mes0, hoy, elegido, conteos, onElegir }: Props) {
   const p = useTema();
-  const celdas = grillaMes(anio, mes0);
-  const semanas: (ClaveDia | null)[][] = [];
-  for (let i = 0; i < celdas.length; i += 7) semanas.push(celdas.slice(i, i + 7));
+  // La forma del mes solo depende del mes: elegir un día o marcar no la rehace.
+  const semanas = useMemo(() => {
+    const celdas = grillaMes(anio, mes0);
+    const r: (ClaveDia | null)[][] = [];
+    for (let i = 0; i < celdas.length; i += 7) r.push(celdas.slice(i, i + 7));
+    return r;
+  }, [anio, mes0]);
 
   return (
     <View style={s.grilla}>

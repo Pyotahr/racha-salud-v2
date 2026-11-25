@@ -3,7 +3,10 @@ import type { ClaveDia, DatosHabitos, Habito } from '../types/habito.ts';
 /** ✓ hecho · ✗ no hecho (solo días pasados desde que existe el hábito) · vacío (futuro, hoy sin marcar o antes del hábito). */
 export type EstadoDia = 'hecho' | 'falta' | 'vacio';
 
-/** ¿Está el día en las marcas ordenadas? Búsqueda binaria, O(log n). */
+/**
+ * ¿Está el día en las marcas ordenadas? Búsqueda binaria, O(log n). Misma búsqueda que `cotaInferior` de rachas.ts,
+ * que no se exporta y no se modifica (regla del proyecto): si una cambia, revisar la otra.
+ */
 export function estaMarcado(ordenadas: readonly ClaveDia[], dia: ClaveDia): boolean {
   let lo = 0;
   let hi = ordenadas.length;
@@ -37,7 +40,7 @@ export interface FilaDia {
 }
 
 /** Lista de tareas del día elegido: todos los hábitos, en su orden. O(h · log n). */
-export function listaDelDia(datos: DatosHabitos, dia: ClaveDia, hoy: ClaveDia): FilaDia[] {
+export function listaDelDia(datos: Pick<DatosHabitos, 'habitos' | 'marcas'>, dia: ClaveDia, hoy: ClaveDia): FilaDia[] {
   return datos.habitos.map(h => {
     const marcas = datos.marcas[h.id] ?? [];
     return { habito: h, estado: estadoDelDia(h, marcas, dia, hoy), editable: dia <= hoy && dia >= inicioHabito(h, marcas) };
@@ -45,7 +48,7 @@ export function listaDelDia(datos: DatosHabitos, dia: ClaveDia, hoy: ClaveDia): 
 }
 
 /** Para la grilla: cuántos hábitos se cumplieron y cuántos existían ese día. */
-export function conteoDelDia(datos: DatosHabitos, dia: ClaveDia): { hechos: number; total: number } {
+export function conteoDelDia(datos: Pick<DatosHabitos, 'habitos' | 'marcas'>, dia: ClaveDia): { hechos: number; total: number } {
   let hechos = 0;
   let total = 0;
   for (const h of datos.habitos) {

@@ -107,19 +107,20 @@ export function CuentaProvider({ children }: { children: ReactNode }) {
     if (ocupado.current || borrando.current) return;
     ocupado.current = true;
     setEstadoNube('sincronizando');
+    let ok = false;
     try {
       const remoto = await nube.bajarDatos(uid);
       const unido = remoto ? unirDatos(datosRef.current, remoto) : datosRef.current;
       datosRef.current = unido;
       reemplazar(unido);
+      ok = true;
     } catch (e) {
       setEstadoNube('error');
       setMensaje(mensajeDeError(e));
+    } finally {
       ocupado.current = false;
-      return;
     }
-    ocupado.current = false;
-    await subir(uid);
+    if (ok) await subir(uid);
   }, [reemplazar, subir]);
 
   const uid = sesion?.uid ?? null;

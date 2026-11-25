@@ -4,19 +4,15 @@ import { desdeClave } from '../utils/fechas.ts';
 import { resumir } from '../utils/rachas.ts';
 
 /**
- * Rachas y porcentajes de todos los hábitos, derivados de las marcas.
- * No se guardan: se recalculan cuando cambian los datos, el día o el mes que se mira.
- * useMemo evita repetir el cálculo en dibujos donde nada de eso cambió.
+ * Rachas y porcentajes del mes en curso de todos los hábitos, derivados de las marcas.
+ * Depende solo de hábitos, marcas y el día: comprar o cambiar de tema no los recalcula.
  */
-export function useResumenes(
-  datos: DatosHabitos, hoy: ClaveDia, anio?: number, mes0?: number,
-): Record<string, ResumenHabito> {
-  const f = desdeClave(hoy);
-  const a = anio ?? f.getFullYear();
-  const m = mes0 ?? f.getMonth();
+export function useResumenes(datos: DatosHabitos, hoy: ClaveDia): Record<string, ResumenHabito> {
+  const { habitos, marcas } = datos;
   return useMemo(() => {
+    const f = desdeClave(hoy);
     const r: Record<string, ResumenHabito> = {};
-    for (const h of datos.habitos) r[h.id] = resumir(datos.marcas[h.id] ?? [], h.creado, hoy, a, m);
+    for (const h of habitos) r[h.id] = resumir(marcas[h.id] ?? [], h.creado, hoy, f.getFullYear(), f.getMonth());
     return r;
-  }, [datos, hoy, a, m]);
+  }, [habitos, marcas, hoy]);
 }

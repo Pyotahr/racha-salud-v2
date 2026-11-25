@@ -16,11 +16,11 @@ import { useSemana } from '../../hooks/useSemana.ts';
 import { useTema } from '../../hooks/useTema.tsx';
 import type { Habito } from '../../types/habito.ts';
 import { fechaLarga } from '../../utils/fechas.ts';
-import { estaMarcado } from '../../utils/listaDia.ts';
+import { conteoDelDia, estaMarcado } from '../../utils/listaDia.ts';
+import { miles } from '../../utils/textos.ts';
 
 const esDePasos = (h: Habito) => !!h.origen && RECOMENDACION_POR_ID.get(h.origen)?.unidad === 'pasos';
 const SALTO = String.fromCharCode(10);
-const formatoMiles = (n: number) => n.toLocaleString('es-CL');
 
 export default function HoyScreen() {
   const { estado, error, datos, hoy, puntos, alternar, reintentar } = useHabitos();
@@ -34,11 +34,11 @@ export default function HoyScreen() {
   const hayPasos = useMemo(() => datos.habitos.some(esDePasos), [datos.habitos]);
   const podometro = usePasos(hayPasos);
 
+  // Sin datos.marcas en las dependencias: el manejador queda estable y React.memo deja quietas las otras filas.
   const onAlternar = useCallback((id: string) => {
-    const marcaba = !estaMarcado(datos.marcas[id] ?? [], hoy);
-    alternar(id, hoy);
-    setRecien(r => (marcaba ? { id, n: (r?.n ?? 0) + 1 } : null));
-  }, [alternar, hoy, datos.marcas]);
+    const marco = alternar(id, hoy);
+    setRecien(r => (marco ? { id, n: (r?.n ?? 0) + 1 } : null));
+  }, [alternar, hoy]);
   const onAbrir = useCallback((id: string) => {
     const origen = datos.habitos.find(h => h.id === id)?.origen;
     if (origen) router.push(`/ficha/${origen}`);
@@ -46,7 +46,8 @@ export default function HoyScreen() {
   const irAExplorar = useCallback(() => router.push('/explorar'), []);
 
   // Derivados del estado: no se guardan.
-  const hechos = useMemo(() => datos.habitos.filter(h => estaMarcado(datos.marcas[h.id] ?? [], hoy)).length, [datos, hoy]);
+  const { habitos, marcas } = datos;
+  const hechos = useMemo(() => conteoDelDia({ habitos, marcas }, hoy).hechos, [habitos, marcas, hoy]);
   const mejorRacha = useMemo(
     () => datos.habitos.reduce((m, h) => Math.max(m, resumenes[h.id]?.rachaActual ?? 0), 0),
     [datos.habitos, resumenes],
@@ -59,7 +60,7 @@ export default function HoyScreen() {
     const sem = semanas[item.id];
     const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : '';
     const lineas = [sem ? `${sem.hechos} de ${sem.meta} esta semana` : '',
-      esDePasos(item) && podometro.estado === 'listo' ? `${formatoMiles(podometro.pasos)} pasos desde que abriste Hoy` : ''];
+      esDePasos(item) && podometro.estado === 'listo' ? `${miles(podometro.pasos)} pasos desde que abriste Hoy` : ''];
     return (
       <FilaHabito id={item.id} nombre={item.nombre} meta={meta} estado={hecho ? 'hecho' : 'vacio'} editable
         etiqueta={`${item.nombre}, ${hecho ? 'hecho hoy. Toca para desmarcar' : 'pendiente. Toca para marcar hecho'}`}
@@ -92,7 +93,7 @@ export default function HoyScreen() {
             <View style={s.heroeDatos} accessible accessibilityLabel={`${mejorRacha} ${mejorRacha === 1 ? 'día seguido' : 'días seguidos'}. ${puntos} puntos`}>
               <Text style={s.cifra}>{mejorRacha}</Text>
               <Text style={s.cifraEt}>{mejorRacha === 1 ? 'día seguido' : 'días seguidos'}</Text>
-              <Text style={s.puntos}><Text style={s.tabular}>{formatoMiles(puntos)}</Text> puntos</Text>
+              <Text style={s.puntos}><Text style={s.tabular}>{miles(puntos)}</Text> puntos</Text>
             </View>
           </View>
           {activa ? (

@@ -21,10 +21,15 @@ export async function cargarDatos(): Promise<DatosHabitos> {
   return datos;
 }
 
+let viejasBorradas = false;
+
 export async function guardarDatos(datos: DatosHabitos): Promise<void> {
   await AsyncStorage.setItem(CLAVE, JSON.stringify(datos));
-  // Ya está copiado a la v3: las copias viejas dejan de ser necesarias.
-  await AsyncStorage.multiRemove(CLAVES_VIEJAS);
+  // Ya está copiado a la v3: las copias viejas sobran. Se borran una vez por sesión, no en cada guardado.
+  if (!viejasBorradas) {
+    await AsyncStorage.multiRemove(CLAVES_VIEJAS);
+    viejasBorradas = true;
+  }
 }
 
 /** "Borrar todos mis datos" (Ley 21.719): quita todo lo que la app guardó, de cualquier versión. */

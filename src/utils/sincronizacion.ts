@@ -1,4 +1,5 @@
 import type { ClaveDia, Compra, DatosHabitos, Habito } from '../types/habito.ts';
+import { normalizarPerfil } from './perfil.ts';
 
 /**
  * Unión ordenada y sin repetir de dos listas de marcas ya ordenadas: una pasada, O(n + m).
@@ -103,6 +104,7 @@ export function unirDatos(local: DatosHabitos, remoto: DatosHabitos): DatosHabit
  * el documento va sin condiciones. El resto de los datos ya es lo mínimo.
  */
 export function datosParaNube(d: DatosHabitos): DatosHabitos {
-  if (!d.perfil || (d.perfil.subirCondicion && d.perfil.consentimientoSalud)) return d;
-  return { ...d, perfil: { ...d.perfil, condiciones: [] } };
+  if (!d.perfil) return d;
+  const perfil = normalizarPerfil(d.perfil);
+  return perfil.subirCondicion ? d : { ...d, perfil: { ...perfil, condiciones: [] } };
 }
