@@ -38,3 +38,4 @@
 | Fecha | Sesión | 5 h | Semanal | Nota |
 |---|---|---|---|---|
 | 25-11-2026 | F0 cierre | 53 % | 47 % | ventana compartida con la v1; reinicia a las 03:00 (hora de Chile) |
+| 25-11-2026 | F1 cierre | 77 % | 51 % | inicio no medido; reinicia en 33 min |
