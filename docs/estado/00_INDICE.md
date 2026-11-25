@@ -31,7 +31,6 @@
 - Firebase: proyecto `racha-salud-v2`, app web registrada (config en `src/services/firebaseConfig.ts`), Auth con correo, Firestore en `southamerica-west1` en modo producción (según el usuario; mirar la ubicación en la consola al empezar la F3b). Analytics: desvincular.
 
 ## Pendientes del usuario
-- Instalar Expo Go en el teléfono.
 - Si existe la rúbrica oficial del T08, compartirla para reemplazar la de la sección 12.
 
 ## Uso de la ventana (5 h)
