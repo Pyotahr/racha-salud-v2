@@ -1,6 +1,6 @@
 """Genera docs/entrega/informe_U3.pdf desde informe_U3.html (Racha Salud v2).
 
-Uso (desde la raíz del repositorio):  python docs/entrega/generar_pdf.py
+Uso (desde la raíz del repositorio):  python docs/entrega/generar_pdf.py  [--entrega: PDF con el RUT, fuera de git]
 Requiere Google Chrome o Microsoft Edge (modo sin interfaz) y Poppler (pdftotext, pdfunite).
 
 Cómo funciona (la pauta pide numerar las páginas desde la introducción):
@@ -26,6 +26,11 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 FUENTE = AQUI / "informe_U3.html"
 SALIDA = AQUI / "informe_U3.pdf"
+# Versión para el correo: con el RUT, que no va al repositorio público. `--entrega` lo lee de rut.local (fuera de git).
+ENTREGA = "--entrega" in sys.argv
+RUT_LOCAL = AQUI / "rut.local"
+if ENTREGA:
+    SALIDA = AQUI / "informe_U3_entrega.pdf"
 BIBLIO = RAIZ / "docs" / "investigacion" / "bibliografia.md"
 MAX_DESARROLLO = 5
 
@@ -130,6 +135,11 @@ def main() -> None:
     texto = texto.replace("<!-- BIBLIOGRAFIA -->", bibliografia(refs))
     texto = texto.replace("<!-- FUENTES_CATALOGO -->", "\n".join(f"<p>{a_html(r)}</p>" for r in refs))
     texto = texto.replace("<head>", f'<head>\n<base href="{AQUI.as_uri()}/">', 1)
+    if ENTREGA:
+        if not RUT_LOCAL.exists():
+            sys.exit("Falta docs/entrega/rut.local con el RUT (no se sube a git)")
+        rut = RUT_LOCAL.read_text(encoding="utf-8").strip()
+        texto = re.sub(r'<span class="rut">[^<]*</span>', html.escape(rut), texto)
     cabeza, resto = texto.split("<body>", 1)
     previo, cuerpo = resto.split("<!-- CUERPO -->", 1)
     cuerpo = cuerpo.replace("</body>", "").replace("</html>", "")

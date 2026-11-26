@@ -48,3 +48,8 @@ docs/referencia/pauta_U3_oficial.html
 
 # Emulador de Firebase
 *-debug.log
+
+# datos personales para el PDF del correo (no se publican)
+docs/entrega/rut.local
+docs/entrega/informe_U3_entrega.pdf
+docs/entrega/*.docx

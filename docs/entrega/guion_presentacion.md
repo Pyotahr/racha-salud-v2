@@ -9,7 +9,7 @@
 > **Reparto si se suman integrantes** (marcado en cada bloque con ▸): con dos personas, A dice 1 a 8 y B dice 9 a 15. Con tres, A dice 1 a 5, B dice 6 a 10 y C dice 11 a 15. La diapositiva 15 la cierran todos con una frase cada uno.
 
 ## Antes de grabar
-- Completar el marcador **[MEDICIÓN: …]** de la diapositiva 12 con la mediana y el p95 que muestra Perfil → "Datos y medición" en el teléfono.
+- Diapositiva 12: cifras del teléfono ya puestas (Redmi Note 12S, versión 1.0.3: mediana 143 µs, p95 178 µs).
 - Teléfono con la app 1.0.3 instalada y una cuenta con varios días marcados (Perfil → "Cargar 2 años de datos de prueba" en una instalación aparte, si hace falta). Para el bloque 4, tener una instalación limpia o borrar los datos para ver el onboarding.
 - Grabar la pantalla del teléfono (grabador de Android o `scrcpy --record video.mp4`) y la presentación en el PC (F11). Notificaciones de otras apps silenciadas, brillo alto.
 - Para el recordatorio: programarlo unos minutos antes y grabar cuando llegue (Android puede entregarlo hasta 1 h después).
@@ -74,7 +74,7 @@
 
 ### 12 · Rendimiento · 6:40 a 7:10 (30 s)
 **En pantalla:** diapositiva 12 y, si hay tiempo, Perfil → "Datos y medición" en el teléfono.
-**Qué se dice:** Me puse como meta que la lógica de un toque tomara menos de un milisegundo. En el PC, simulando el motor del teléfono, la mediana es de 357 microsegundos. En mi teléfono medí [MEDICIÓN: mediana y p95 en el teléfono]. Lo logré con búsqueda binaria y guardando resultados que solo se recalculan en la semana que toqué. Además, el APK pesa 49,7 megas y hay 99 pruebas automáticas, más 7 de las reglas.
+**Qué se dice:** Me puse como meta que la lógica de un toque tomara menos de un milisegundo. En el PC, simulando el motor del teléfono, la mediana es de 357 microsegundos. En mi teléfono medí 143 microsegundos de mediana y 178 de p95. Lo logré con búsqueda binaria y guardando resultados que solo se recalculan en la semana que toqué. Además, el APK pesa 49,7 megas y hay 99 pruebas automáticas, más 7 de las reglas.
 ▸ *Reparto:* B o C.
 
 ### 13 · Cambios tras la prueba en el teléfono · 7:10 a 7:40 (30 s)
@@ -117,7 +117,7 @@ Margen: si algo se alarga en la demo, queda 1:30 antes del máximo de 10. Si el 
 ## Antes de subir
 - [ ] Dura entre 5 y 10 min.
 - [ ] Se oye bien la voz (sin música encima).
-- [ ] La diapositiva 12 ya no tiene el marcador [MEDICIÓN: …].
+- [x] La diapositiva 12 ya no tiene el marcador de medición.
 - [ ] Si hay más integrantes, todos hablan más o menos el mismo tiempo (pauta: participación equilibrada).
 - [ ] YouTube no listado o Drive compartiendo solo el video; el enlace abre en incógnito.
 - [ ] El enlace va en la portada del PDF.
