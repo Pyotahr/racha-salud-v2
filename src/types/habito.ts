@@ -16,7 +16,7 @@ export interface Habito {
   metaSemanal?: number;
   /** Recordatorio local diario, "HH:MM". */
   recordatorio?: string;
-  /** Meta de pasos del día (solo hábitos de pasos con podómetro). */
+  /** Meta de pasos del día. Sin uso desde la 1.0.4 (se quitó el podómetro); se conserva para leer datos viejos. */
   pasos?: number;
   /** Última edición (ms desde 1970). Al sincronizar gana la más reciente por hábito. */
   actualizado: number;

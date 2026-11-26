@@ -17,7 +17,7 @@ interface Props {
   onAlternar: (id: string) => void;
   /** Abre la ficha. Sin función, el texto no es tocable (hábito propio sin ficha). */
   onAbrir?: (id: string) => void;
-  /** Líneas grises bajo la meta (avance semanal, pasos del podómetro). */
+  /** Líneas grises bajo la meta (avance semanal y racha). */
   detalle?: string;
   /** Si viene, muestra el "+10" (el número es la key: cada marca nueva lo monta otra vez). */
   masDiez?: number;

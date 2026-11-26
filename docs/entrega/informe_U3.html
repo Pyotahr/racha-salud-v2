@@ -132,13 +132,13 @@
 <h1>2. Desarrollo</h1>
 
 <h2>2.1 Qué hace la app y cómo está armada</h2>
-<p>La app tiene cuatro pestañas: <b>Hoy</b> (marcar los hábitos del día, racha, puntos y podómetro), <b>Calendario</b> (grilla del mes y lista del día elegido), <b>Tienda</b> (temas y mascotas que se compran con puntos) y <b>Perfil</b> (cuenta, consentimiento, meta y la pantalla "Datos y medición"). Son cuatro y no más para bajar la carga cognitiva, algo que pidieron las personas mayores en el estudio de Vazquez Galvez et al. (2026, p. 7). Un onboarding de 6 pasos muestra el aviso "No reemplaza la indicación de tu equipo de salud", pide el consentimiento y arma el plan inicial. El código sigue tres capas (Figura 1): las pantallas no conocen AsyncStorage ni Firebase; solo llaman a hooks. Una búsqueda en el código lo comprueba: <code>grep</code> de <code>firebase</code> o <code>AsyncStorage</code> en <code>src/app</code> y <code>src/components</code> no devuelve nada.</p>
+<p>La app tiene cuatro pestañas: <b>Hoy</b> (marcar los hábitos del día, racha y puntos), <b>Calendario</b> (grilla del mes y lista del día elegido), <b>Tienda</b> (temas y mascotas que se compran con puntos) y <b>Perfil</b> (cuenta, consentimiento, meta y la pantalla "Datos y medición"). Son cuatro y no más para bajar la carga cognitiva, algo que pidieron las personas mayores en el estudio de Vazquez Galvez et al. (2026, p. 7). Un onboarding de 6 pasos muestra el aviso "No reemplaza la indicación de tu equipo de salud", pide el consentimiento y arma el plan inicial. El código sigue tres capas (Figura 1): las pantallas no conocen AsyncStorage ni Firebase; solo llaman a hooks. Una búsqueda en el código lo comprueba: <code>grep</code> de <code>firebase</code> o <code>AsyncStorage</code> en <code>src/app</code> y <code>src/components</code> no devuelve nada.</p>
 <figure>
   <figcaption>Figura 1. Capas de la app y camino de un dato</figcaption>
   <div class="capas">
     <div><b>Pantallas</b> <code>src/app</code>, <code>src/components</code>. Dibujan y llaman a los hooks.</div><div class="flecha">→</div>
     <div><b>Hooks</b> <code>useHabitos</code>, <code>useCuenta</code>. Estado, derivados con <code>useMemo</code> y efectos con limpieza.</div><div class="flecha">→</div>
-    <div><b>Servicios</b> <code>almacen.ts</code> (AsyncStorage), <code>nube.ts</code> (Auth y Firestore), notificaciones y podómetro.</div><div class="flecha">→</div>
+    <div><b>Servicios</b> <code>almacen.ts</code> (AsyncStorage), <code>nube.ts</code> (Auth y Firestore) y notificaciones.</div><div class="flecha">→</div>
     <div><b>Lógica pura</b> <code>src/utils</code>: rachas, puntos, lista del día, migración y unión. Sin React, con pruebas.</div>
   </div>
 </figure>
@@ -229,7 +229,7 @@ useEffect(() => {
 <h2>2.9 Limitaciones reconocidas</h2>
 <ul>
   <li><b>Desmarcados entre teléfonos.</b> La unión de conjuntos no sabe de desmarcados: si un día se desmarca en un teléfono y el otro lo tenía marcado, vuelve a aparecer. Se aceptó porque perder un día marcado pesa más que desmarcar dos veces.</li>
-  <li><b>Podómetro sin historial.</b> En Android, Expo no entrega los pasos del día anteriores a abrir Hoy; la app lo dice ("desde que abriste Hoy") y no marca sola.</li>
+  <li><b>Sin conteo de pasos.</b> Hubo podómetro hasta la versión 1.0.3, pero solo contaba con la app abierta: Android suspende la app en segundo plano y Expo no entrega el total del día. En el uso diario no servía, así que se quitó en la 1.0.4 (también su permiso de actividad física). Los hábitos de pasos se marcan a mano, guiándose por un reloj o podómetro.</li>
   <li><b>Medición aproximada.</b> La Tabla 3 viene de Node sin JIT, no de Hermes; la cifra que vale es la del teléfono. Del APK hay una sola compilación, sin cifra "antes" de la reducción.</li>
   <li><b>Lectura al abrir sobre la meta.</b> En el teléfono la mediana fue 17,6 ms (meta: 16,7 ms) y salió en dos grupos: 3 a 4,5 ms y 17,5 a 19,4 ms, probablemente porque la primera lectura de AsyncStorage compite con el arranque de JavaScript. El toque se midió con los datos reales (pocas marcas); la prueba con 2 años de datos quedó en el PC.</li>
   <li><b>Evidencia en preprints.</b> Los 50 estudios del catálogo son preprints sin revisión de pares, y la app lo avisa en cada ficha.</li>
@@ -364,7 +364,7 @@ useEffect(() => {
   <li><b>Borrar cuenta y datos:</b> reautentica, borra el documento de la nube, la cuenta, los datos del teléfono y los recordatorios.</li>
   <li><b>Reglas de Firestore:</b> cada usuario solo lee y escribe <code>usuarios/{su uid}</code>; listar está cerrado; forma y tamaño acotados. Probadas con 7 casos en el emulador y desplegadas en el proyecto: la base está en modo producción (sin reglas niega todo) y la app sube su documento.</li>
   <li><b>Seguridad clínica:</b> "No reemplaza la indicación de tu equipo de salud" en el primer uso y en cada ficha; sin metas numéricas de insulina, déficit calórico ni proteína.</li>
-  <li><b>Red y sensores:</b> sin analítica; red solo para iniciar sesión y sincronizar; podómetro solo con Hoy abierta y en primer plano.</li>
+  <li><b>Red y sensores:</b> sin analítica; red solo para iniciar sesión y sincronizar; sin sensores ni permiso de actividad física (el podómetro se quitó en la 1.0.4).</li>
 </ul>
 </section>
 </body>

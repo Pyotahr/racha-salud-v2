@@ -52,9 +52,9 @@
 **Qué se dice:** Si toco un hábito se abre su ficha. Tiene cuatro partes: cómo lograrlo paso a paso, qué encontró el estudio, una precaución y una nota de seguridad. Si toco la fuente, se abre el estudio en el navegador. Más abajo está "Tu avance": la racha, la mejor marca, el próximo hito y esta grilla con las últimas doce semanas, que también se dibuja con map y fechas como key, así de un vistazo veo si voy mejorando.
 ▸ *Reparto:* A o B.
 
-### 8 · Demo 5: hábito propio, recordatorio y pasos · 4:25 a 5:10 (45 s)
-**En pantalla:** teléfono: "Crear mi propio hábito" (nombre y días), programar un recordatorio con el reloj del sistema, mostrar la notificación ya grabada y los pasos en Hoy y en Calendario.
-**Qué se dice:** No todo tiene que salir del catálogo: puedo crear mi propio hábito con un nombre y cuántos días a la semana quiero hacerlo. También le puedo poner un recordatorio; la hora la elijo con el reloj del propio Android, al minuto. Ojo, que Android puede entregar el aviso hasta una hora después, para no pedir un permiso especial. Y si tengo un hábito de pasos, el podómetro cuenta lo que camino mientras la app está abierta y lo guarda por día.
+### 8 · Demo 5: hábito propio, recordatorio y avance · 4:25 a 5:10 (45 s)
+**En pantalla:** teléfono: "Crear mi propio hábito" (nombre y días), programar un recordatorio con el reloj del sistema, mostrar la notificación ya grabada y "Tu avance" en la ficha.
+**Qué se dice:** No todo tiene que salir del catálogo: puedo crear mi propio hábito con un nombre y cuántos días a la semana quiero hacerlo. También le puedo poner un recordatorio; la hora la elijo con el reloj del propio Android, al minuto. Ojo, que Android puede entregar el aviso hasta una hora después, para no pedir un permiso especial. En la ficha, "Tu avance" me muestra la racha, cuántas semanas seguidas cumplí la meta y las últimas doce semanas en una grilla. Antes había un podómetro, pero solo contaba con la app abierta, así que lo saqué: no servía en el día a día.
 ▸ *Reparto:* A o B.
 
 ### 9 · Demo 6: Tienda y mascotas · 5:10 a 5:40 (30 s)
@@ -89,7 +89,7 @@
 
 ### 15 · Cierre · 8:05 a 8:30 (25 s)
 **En pantalla:** diapositiva 15.
-**Qué se dice:** Para una próxima versión me gustaría agregar tres cosas: un día libre que se compre con puntos, para que una semana mala no corte la racha; poder exportar mis datos, que también es un derecho de la ley; y contar los pasos del día completo, no solo con la app abierta. Eso es Racha Salud v2. El porqué de cada decisión y la evidencia están en el informe. Muchas gracias por ver.
+**Qué se dice:** Para una próxima versión me gustaría agregar tres cosas: un día libre que se compre con puntos, para que una semana mala no corte la racha; poder exportar mis datos, que también es un derecho de la ley; y leer los pasos del día desde Health Connect, la app de salud de Android, sin dejar nada corriendo en segundo plano. Eso es Racha Salud v2. El porqué de cada decisión y la evidencia están en el informe. Muchas gracias por ver.
 ▸ *Reparto:* todos, una frase cada uno (qué sigue, qué aprendieron).
 
 ## Tiempos
@@ -103,7 +103,7 @@
 | 5 | Demo 2: Hoy | 0:45 | 3:05 |
 | 6 | Demo 3: Calendario | 0:40 | 3:45 |
 | 7 | Demo 4: ficha | 0:40 | 4:25 |
-| 8 | Demo 5: propio, recordatorio, pasos | 0:45 | 5:10 |
+| 8 | Demo 5: propio, recordatorio, avance | 0:45 | 5:10 |
 | 9 | Demo 6: Tienda | 0:30 | 5:40 |
 | 10 | Estado derivado | 0:30 | 6:10 |
 | 11 | Capas y datos | 0:30 | 6:40 |

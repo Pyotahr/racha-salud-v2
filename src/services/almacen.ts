@@ -34,5 +34,6 @@ export async function guardarDatos(datos: DatosHabitos): Promise<void> {
 
 /** "Borrar todos mis datos" (Ley 21.719): quita todo lo que la app guardó, de cualquier versión. */
 export async function borrarDatos(): Promise<void> {
-  await AsyncStorage.multiRemove([CLAVE, ...CLAVES_VIEJAS]);
+  // racha:pasos: pasos por día de la 1.0.2-1.0.3 (podómetro ya quitado).
+  await AsyncStorage.multiRemove([CLAVE, ...CLAVES_VIEJAS, 'racha:pasos']);
 }

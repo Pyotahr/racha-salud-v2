@@ -11,7 +11,7 @@ import type {
  * Es un módulo estático: se carga con el paquete, no lee disco ni red y no se copia por pantalla.
  * Reglas aplicadas:
  * - Seguridad clínica: insulina, déficit calórico y proteína van como "conversar", sin meta numérica.
- * - Eficiencia: solo el podómetro del sistema, con la app abierta (usePasos); los hábitos se marcan a mano.
+ * - Eficiencia: sin sensores; los hábitos se marcan a mano.
  */
 
 export const AVISO_MEDICO = 'No reemplaza la indicación de tu equipo de salud.';
@@ -264,7 +264,7 @@ export const CATALOGO: readonly HabitoRecomendado[] = [
       ],
     },
     nombre: 'Sumar pasos', meta: 'Unos 2.000 pasos más al día', unidad: 'pasos',
-    descripcion: 'Con tu permiso, la app cuenta tus pasos mientras está abierta y los muestra en Hoy y en el Calendario. Si usas un reloj o podómetro, también puedes guiarte por él y marcar aquí.',
+    descripcion: 'La app no cuenta pasos (no usa sensores, para cuidar la batería). Si usas un reloj o podómetro, guíate por él y marca aquí cada día que cumplas.',
     precaucion: 'Los estudios combinados fueron muy distintos entre sí (alta heterogeneidad). Las metas son orientativas.',
     evidencia: [{
       refId: 'de-craemer-2026', autorAnio: 'De Craemer 2026', tipoEstudio: 'Revisión sistemática y metaanálisis', muestra: '17 estudios, n = 1.921',
@@ -657,7 +657,7 @@ export const CATALOGO: readonly HabitoRecomendado[] = [
       ],
     },
     nombre: 'Caminar cada día', meta: 'Caminar; en el estudio, 5.000 pasos separaban a activos de poco activos', unidad: 'pasos',
-    descripcion: 'Con tu permiso, la app cuenta tus pasos mientras está abierta y los muestra en Hoy y en el Calendario. Si usas un reloj o podómetro, también puedes guiarte por él y marcar aquí.',
+    descripcion: 'La app no cuenta pasos (no usa sensores, para cuidar la batería). Si usas un reloj o podómetro, guíate por él y marca aquí cada día que cumplas.',
     precaucion: '5.000 pasos es el corte del estudio para clasificar, no una meta clínica. Tener la capacidad física no garantiza hacer la actividad.',
     notaSeguridad: 'En los días con más síntomas, baja el ritmo.',
     evidencia: [{

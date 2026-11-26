@@ -8,12 +8,10 @@ import { Aviso } from '../../components/Aviso.tsx';
 import { BotonPrincipal } from '../../components/BotonPrincipal.tsx';
 import { EstadisticasHabito } from '../../components/EstadisticasHabito.tsx';
 import { Recordatorio } from '../../components/Recordatorio.tsx';
-import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { AVISO_MEDICO, AVISO_PREPRINT, CONDICION_POR_ID, META_CONVERSAR, RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { REFERENCIA_POR_ID } from '../../data/referencias.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
-import { usePasos } from '../../hooks/usePasos.tsx';
 import { metaDe } from '../../utils/puntos.ts';
 import { useTema } from '../../hooks/useTema.tsx';
 
@@ -30,8 +28,6 @@ export default function FichaScreen() {
   const [quitando, setQuitando] = useState(false);
   const rec = RECOMENDACION_POR_ID.get(id ?? '');
   const habito = rec ? datos.habitos.find(h => h.origen === rec.id) : undefined;
-  // El permiso de pasos se pide aquí, justo al agregar un hábito de pasos (prueba en el teléfono).
-  const pasosPermiso = usePasos();
 
   const abrirEstudio = useCallback((url: string) => {
     setErrorEnlace(null);
@@ -70,7 +66,6 @@ export default function FichaScreen() {
                 <Text style={[s.etiqueta, { color: p.acento }]} accessibilityRole="header">Tu avance</Text>
                 <EstadisticasHabito marcas={datos.marcas[habito.id] ?? []} creado={habito.creado} hoy={hoy} meta={metaDe(habito, datos)} />
               </View>
-              {rec.unidad === 'pasos' ? <TarjetaPasos estado={pasosPermiso.estado} pedirPermiso={pasosPermiso.pedirPermiso} /> : null}
             </>
           ) : (
             <BotonPrincipal texto="Agregar a mi rutina" onPress={() => agregar(rec.id)} />

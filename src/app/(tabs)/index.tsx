@@ -6,12 +6,10 @@ import { Aviso } from '../../components/Aviso.tsx';
 import { BarraProgreso } from '../../components/BarraProgreso.tsx';
 import { DibujoMascota } from '../../components/DibujoMascota.tsx';
 import { FilaHabito } from '../../components/FilaHabito.tsx';
-import { TarjetaPasos } from '../../components/TarjetaPasos.tsx';
 import { COLORES, ESPACIO, MARGEN, RADIO, TIPO, TOQUE_MIN } from '../../constants/tema.ts';
 import { RECOMENDACION_POR_ID } from '../../data/catalogo.ts';
 import { diasParaSiguiente, MASCOTAS, NIVEL_MAX, nivelDeConfianza, TEXTO_POSE, poseDeNivel } from '../../data/mascotas.ts';
 import { useHabitos } from '../../hooks/useHabitos.tsx';
-import { usePasos } from '../../hooks/usePasos.tsx';
 import { useRequierePerfil } from '../../hooks/useRequierePerfil.ts';
 import { useResumenes } from '../../hooks/useResumenes.ts';
 import { useSemana } from '../../hooks/useSemana.ts';
@@ -24,7 +22,6 @@ import { rutaDeHabito } from '../../utils/habitoPropio.ts';
 import { hitoAlMarcar, PUNTOS_HITO } from '../../utils/hitos.ts';
 import { rachaActualOrdenada } from '../../utils/rachas.ts';
 
-const esDePasos = (h: Habito) => !!h.origen && RECOMENDACION_POR_ID.get(h.origen)?.unidad === 'pasos';
 const SALTO = String.fromCharCode(10);
 
 export default function HoyScreen() {
@@ -37,9 +34,6 @@ export default function HoyScreen() {
   const [recien, setRecien] = useState<{ id: string; n: number } | null>(null);
 
 
-  const podometro = usePasos();
-  const { hayPasos } = podometro;
-  const pasosHoy = podometro.pasosDe(hoy);
 
   // Sin datos.marcas en las dependencias: el manejador queda estable y React.memo deja quietas las otras filas.
   const onAlternar = useCallback((id: string) => {
@@ -79,15 +73,14 @@ export default function HoyScreen() {
     const meta = item.origen ? RECOMENDACION_POR_ID.get(item.origen)?.meta ?? '' : 'Hábito propio';
     const r = resumenes[item.id];
     const lineas = [sem ? `${sem.hechos} de ${sem.meta} esta semana` : '',
-      r ? `Racha ${r.rachaActual} · máxima ${r.rachaMaxima}` : '',
-      esDePasos(item) && podometro.estado === 'listo' ? `${miles(pasosHoy)} pasos hoy` : ''];
+      r ? `Racha ${r.rachaActual} · máxima ${r.rachaMaxima}` : ''];
     return (
       <FilaHabito id={item.id} nombre={item.nombre} meta={meta} estado={hecho ? 'hecho' : 'vacio'} editable
         etiqueta={`${item.nombre}, ${hecho ? 'hecho hoy. Toca para desmarcar' : 'pendiente. Toca para marcar hecho'}`}
         onAlternar={onAlternar} onAbrir={onAbrir}
         detalle={lineas.filter(Boolean).join(SALTO)} masDiez={recien?.id === item.id && hecho ? recien.n : undefined} />
     );
-  }, [datos.marcas, hoy, semanas, resumenes, podometro.estado, pasosHoy, recien, onAlternar, onAbrir]);
+  }, [datos.marcas, hoy, semanas, resumenes, recien, onAlternar, onAbrir]);
 
   if (estado === 'cargando') return <Aviso cargando titulo="Recuperando tus hábitos…" />;
   if (estado === 'error') {
@@ -110,13 +103,10 @@ export default function HoyScreen() {
           {/* La racha (brasa) y la mascota son lo único grande (reglas de la F2). */}
           <View style={s.heroe}>
             {activa ? <DibujoMascota id={activa} nivel={nivel} acento={p.acento} tam={112} /> : null}
-            <View style={s.heroeDatos} accessible accessibilityLabel={`${mejorRacha} ${mejorRacha === 1 ? 'día seguido' : 'días seguidos'}. ${puntos} puntos${hayPasos && podometro.estado === 'listo' ? `. ${pasosHoy} pasos hoy` : ''}`}>
+            <View style={s.heroeDatos} accessible accessibilityLabel={`${mejorRacha} ${mejorRacha === 1 ? 'día seguido' : 'días seguidos'}. ${puntos} puntos`}>
               <Text style={s.cifra}>{mejorRacha}</Text>
               <Text style={s.cifraEt}>{mejorRacha === 1 ? 'día seguido' : 'días seguidos'}</Text>
               <Text style={s.puntos}><Text style={s.tabular}>{miles(puntos)}</Text> puntos</Text>
-              {hayPasos && podometro.estado === 'listo' ? (
-                <Text style={s.puntos}><Text style={s.tabular}>{miles(pasosHoy)}</Text> pasos hoy</Text>
-              ) : null}
             </View>
           </View>
           {activa ? (
@@ -140,7 +130,6 @@ export default function HoyScreen() {
           {total > 0 && hechos === 0 ? (
             <Text style={s.pista}>Toca el círculo de un hábito cuando lo cumplas hoy.</Text>
           ) : null}
-          {hayPasos ? <TarjetaPasos estado={podometro.estado} pedirPermiso={podometro.pedirPermiso} /> : null}
         </View>
       }
       ListEmptyComponent={

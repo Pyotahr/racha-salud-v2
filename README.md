@@ -29,7 +29,7 @@ npm ci
 npx expo start
 ```
 
-Escanea el código QR con Expo Go. El podómetro y los recordatorios necesitan el APK: Expo Go en Android no trae el permiso de actividad física.
+Escanea el código QR con Expo Go. Los recordatorios con hora exacta se prueban mejor en el APK.
 
 ## Probar
 
@@ -57,7 +57,7 @@ npx eas-cli@latest build -p android --profile preview
 | `src/app` | Pantallas (Expo Router): pestañas Hoy, Calendario, Tienda y Perfil; onboarding, ficha y Explorar |
 | `src/components` | Grilla del mes, filas, mascotas SVG, recordatorio |
 | `src/hooks` | `useHabitos` (datos y derivados), `useCuenta` (sesión y sincronización), tema, pasos |
-| `src/services` | AsyncStorage, Firebase, notificaciones y podómetro (las pantallas no los importan) |
+| `src/services` | AsyncStorage, Firebase y notificaciones (las pantallas no los importan) |
 | `src/utils` | Lógica pura con pruebas: rachas, fechas, puntos, lista del día, migración, sincronización |
 | `src/data` | Catálogo de 29 hábitos y 5 temas para conversar, con su fuente y página |
 | `firestore.rules`, `pruebas-reglas/` | Reglas de seguridad y sus pruebas |
@@ -66,10 +66,9 @@ npx eas-cli@latest build -p android --profile preview
 ## Limitaciones
 
 - Un día desmarcado en un teléfono vuelve a aparecer si otro teléfono lo tenía marcado (la unión de marcas no sabe de desmarcados).
-- En Android, el podómetro cuenta desde que se abre Hoy: no hay historial del día.
+- La app no cuenta pasos: el podómetro de la 1.0.2-1.0.3 solo contaba con la app abierta y se quitó en la 1.0.4. Los hábitos de pasos se marcan a mano.
 - Si se cierra sesión y se entra con otra cuenta en el mismo teléfono, los datos locales se unen con la cuenta nueva. Para separarlas, usa antes "Borrar mi cuenta y mis datos" en Perfil.
 - Los recordatorios son inexactos: Android los entrega dentro de una ventana de hasta 1 hora después de la hora elegida (medido con `dumpsys alarm`). Así no se pide el permiso de alarma exacta.
-- Los pasos se cuentan solo con la app abierta (en cualquier pantalla): Android no entrega el historial del día a expo-sensors. Lo caminado con la app cerrada no aparece.
 - Los 50 estudios del catálogo son preprints sin revisión de pares; la app lo avisa en cada ficha.
 - La medición del toque en el PC usa Node sin JIT, una aproximación a Hermes. La cifra que vale es la del teléfono.
 - Solo Android. No se probó en iOS.

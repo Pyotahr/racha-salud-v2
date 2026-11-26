@@ -2,7 +2,7 @@
   "expo": {
     "name": "Racha Salud",
     "slug": "racha-salud-v2",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "rachasalud",
@@ -21,11 +21,11 @@
       "predictiveBackGestureEnabled": false,
       "package": "cl.utem.rachasalud",
       "permissions": [
-        "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
       ]
