@@ -6,6 +6,8 @@ Entregable del tema T08 (diario de hábitos) para Desarrollo de Aplicaciones Mó
 
 - **Stack:** Expo SDK 58 · React Native 0.88 (Hermes, nueva arquitectura) · TypeScript estricto · Expo Router · AsyncStorage · Firebase 13 (Auth y Firestore).
 - **Informe:** [`docs/entrega/informe_U3.pdf`](docs/entrega/informe_U3.pdf) (fuente: `informe_U3.html`).
+- **Repositorio:** https://github.com/Pyotahr/racha-salud-v2
+- **Presentación:** [`docs/entrega/presentacion.html`](docs/entrega/presentacion.html) (guion en `guion_presentacion.md`)
 - **Video:** [PENDIENTE: enlace]
 
 > No reemplaza la indicación de tu equipo de salud.
@@ -37,7 +39,7 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-- `npm test`: 89 pruebas (rachas, puntos derivados, lista del día, unión de marcas, migración v1 → v2 → v3, accesibilidad y rendimiento).
+- `npm test`: 99 pruebas (rachas, puntos derivados, lista del día, unión de marcas, migración v1 → v2 → v3, accesibilidad y rendimiento).
 - `npm run test:reglas`: 7 pruebas de las reglas de Firestore en el emulador (usa `firebase-tools@13.35.1` por `npx` y Java 17).
 - `npm run medir:sin-jit`: mide la lógica de un toque con 2.448 marcas en Node sin JIT.
 - En la app: Perfil → "Cargar 2 años de datos de prueba" y luego "Datos y medición" (mediana y p95 de los toques, lectura al abrir y subida a la nube).
